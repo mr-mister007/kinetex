@@ -1,0 +1,6 @@
+{
+  "name": "Kinetix",
+  "description": "Weight loss fitness PWA with weight tracking, calorie and intake logging, structured diet plans, dynamic warmups, and progressive-to-advanced workouts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

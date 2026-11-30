@@ -1,0 +1,431 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal fitness profile, weight-loss targets, and active plan selections stored without login under a high-entropy profileId.",
+      "type": "object",
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 128,
+          "pattern": "^kinetix_[a-zA-Z0-9_\\-]+$",
+          "description": "High-entropy workspace/profile ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name."
+        },
+        "age": {
+          "type": "number",
+          "description": "Age in years (13-120)."
+        },
+        "sex": {
+          "type": "string",
+          "enum": ["male", "female", "other"],
+          "description": "Biological sex used for Mifflin-St Jeor BMR."
+        },
+        "heightCm": {
+          "type": "number",
+          "description": "Height in centimeters (100-250)."
+        },
+        "startWeightKg": {
+          "type": "number",
+          "description": "Starting weight in kilograms (25-350)."
+        },
+        "goalWeightKg": {
+          "type": "number",
+          "description": "Goal weight in kilograms (25-350)."
+        },
+        "activityLevel": {
+          "type": "string",
+          "enum": ["sedentary", "light", "moderate", "active", "very_active"],
+          "description": "Daily activity multiplier."
+        },
+        "weeklyLossGoalKg": {
+          "type": "number",
+          "description": "Target weekly weight loss pace in kg (0-2)."
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["kg", "lbs"],
+          "description": "Preferred weight unit."
+        },
+        "calorieTarget": {
+          "type": "number",
+          "description": "Daily calorie target in kcal (800-10000)."
+        },
+        "proteinTargetG": {
+          "type": "number",
+          "description": "Daily protein target in grams (0-600)."
+        },
+        "carbsTargetG": {
+          "type": "number",
+          "description": "Daily carbohydrate target in grams (0-1000)."
+        },
+        "fatTargetG": {
+          "type": "number",
+          "description": "Daily fat target in grams (0-400)."
+        },
+        "waterTargetMl": {
+          "type": "number",
+          "description": "Daily water target in milliliters (500-10000)."
+        },
+        "activeDietPlanId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Currently selected diet plan ID."
+        },
+        "activeWorkoutPlanId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Currently selected gym workout plan ID."
+        },
+        "profileCompleted": {
+          "type": "boolean",
+          "description": "Whether the user has confirmed their initial profile & goals."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "profileId",
+        "name",
+        "age",
+        "sex",
+        "heightCm",
+        "startWeightKg",
+        "goalWeightKg",
+        "activityLevel",
+        "weeklyLossGoalKg",
+        "unit",
+        "calorieTarget",
+        "proteinTargetG",
+        "carbsTargetG",
+        "fatTargetG",
+        "waterTargetMl",
+        "activeDietPlanId",
+        "activeWorkoutPlanId",
+        "profileCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LoggedMeal": {
+      "title": "LoggedMeal",
+      "description": "Single logged meal or food item with calories and macros.",
+      "type": "object",
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 128,
+          "pattern": "^kinetix_[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["breakfast", "lunch", "dinner", "snack"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "servingLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "servings": {
+          "type": "number"
+        },
+        "calories": {
+          "type": "number"
+        },
+        "proteinG": {
+          "type": "number"
+        },
+        "carbsG": {
+          "type": "number"
+        },
+        "fatG": {
+          "type": "number"
+        },
+        "loggedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "profileId",
+        "date",
+        "category",
+        "name",
+        "servingLabel",
+        "servings",
+        "calories",
+        "proteinG",
+        "carbsG",
+        "fatG",
+        "loggedAt",
+        "createdAt"
+      ]
+    },
+    "WaterLog": {
+      "title": "WaterLog",
+      "description": "Single hydration adjustment entry in milliliters.",
+      "type": "object",
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 128,
+          "pattern": "^kinetix_[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "amountMl": {
+          "type": "number"
+        },
+        "loggedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["profileId", "date", "amountMl", "loggedAt", "createdAt"]
+    },
+    "WeightEntry": {
+      "title": "WeightEntry",
+      "description": "Daily body weight and optional body composition entry.",
+      "type": "object",
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 128,
+          "pattern": "^kinetix_[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "weightKg": {
+          "type": "number"
+        },
+        "bodyFatPct": {
+          "type": "number"
+        },
+        "waistCm": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["profileId", "date", "weightKg", "createdAt", "updatedAt"]
+    },
+    "CompletedWorkout": {
+      "title": "CompletedWorkout",
+      "description": "Logged gym workout session with burned calories and lifted volume.",
+      "type": "object",
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 128,
+          "pattern": "^kinetix_[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "routineId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "enum": ["warmup", "strength", "hiit", "core", "cardio"]
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["beginner", "intermediate", "advanced"]
+        },
+        "durationMin": {
+          "type": "number"
+        },
+        "caloriesBurned": {
+          "type": "number"
+        },
+        "includedWarmup": {
+          "type": "boolean"
+        },
+        "totalVolumeKg": {
+          "type": "number"
+        },
+        "completedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "profileId",
+        "date",
+        "routineId",
+        "title",
+        "category",
+        "difficulty",
+        "durationMin",
+        "caloriesBurned",
+        "includedWarmup",
+        "completedAt",
+        "createdAt"
+      ]
+    },
+    "PlanDayCheck": {
+      "title": "PlanDayCheck",
+      "description": "Completion state of a specific workout plan schedule day.",
+      "type": "object",
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 128,
+          "pattern": "^kinetix_[a-zA-Z0-9_\\-]+$"
+        },
+        "planId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dayNumber": {
+          "type": "number"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["profileId", "planId", "dayNumber", "completed", "updatedAt"]
+    },
+    "GroceryCheck": {
+      "title": "GroceryCheck",
+      "description": "Checked state of a grocery list item.",
+      "type": "object",
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "minLength": 24,
+          "maxLength": 128,
+          "pattern": "^kinetix_[a-zA-Z0-9_\\-]+$"
+        },
+        "itemName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "checked": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["profileId", "itemName", "checked", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User's fitness profile, goals, and active plans keyed by an unguessable device profileId."
+    },
+    "/profiles/{profileId}/meals/{mealId}": {
+      "schema": { "$ref": "#/entities/LoggedMeal" },
+      "description": "Logged meals and macronutrient intake records."
+    },
+    "/profiles/{profileId}/waterLogs/{logId}": {
+      "schema": { "$ref": "#/entities/WaterLog" },
+      "description": "Daily hydration log records."
+    },
+    "/profiles/{profileId}/weights/{weightId}": {
+      "schema": { "$ref": "#/entities/WeightEntry" },
+      "description": "Weigh-in history and optional body composition records."
+    },
+    "/profiles/{profileId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/CompletedWorkout" },
+      "description": "Completed gym workout sessions and lifted volume records."
+    },
+    "/profiles/{profileId}/planDays/{planDayId}": {
+      "schema": { "$ref": "#/entities/PlanDayCheck" },
+      "description": "Checked workout plan days."
+    },
+    "/profiles/{profileId}/groceryChecks/{groceryId}": {
+      "schema": { "$ref": "#/entities/GroceryCheck" },
+      "description": "Checked diet grocery items."
+    }
+  }
+}
