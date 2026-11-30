@@ -28,7 +28,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
         if (isQuota) {
           readable = 'Database daily quota has been reached. Quota resets tomorrow.';
         } else if (parsed.error.toLowerCase().includes('permission')) {
-          readable = `Permission denied while trying to ${parsed.operationType ?? 'access'} ${parsed.path ?? 'database'}. Please sign out and sign back in.`;
+          readable = `Permission denied while trying to ${parsed.operationType ?? 'access'} ${parsed.path ?? 'database'}. Check your Device Sync Key or reload Kinetix.`;
         } else {
           readable = parsed.error;
         }
@@ -47,19 +47,19 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-7 space-y-5 shadow-xs">
-            <div className="flex items-center gap-3 text-red-600">
+        <div className="min-h-screen bg-[#F5F7F9] dark:bg-carbon-950 flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-7 space-y-5 shadow-xs">
+            <div className="flex items-center gap-3 text-red-600 dark:text-rose-400">
               <AlertTriangle className="h-6 w-6 shrink-0" aria-hidden="true" />
-              <h1 className="text-lg font-semibold text-slate-900">
+              <h1 className="text-lg font-semibold text-[#12151A] dark:text-[#F3F5F7]">
                 {this.state.isQuotaError ? 'Database Quota Reached' : 'Something went wrong'}
               </h1>
             </div>
-            <p className="text-sm text-slate-600 leading-relaxed">{this.state.message}</p>
+            <p className="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 transition-colors min-h-[44px]"
+              className="inline-flex items-center gap-2 rounded-xl bg-volt-800 dark:bg-volt-400 px-4 py-2.5 text-sm font-semibold text-white dark:text-carbon-950 hover:bg-volt-700 dark:hover:bg-volt-300 transition-colors min-h-[44px]"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               Reload Kinetix

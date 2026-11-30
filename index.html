@@ -9,7 +9,7 @@
     <meta property="og:description" content="Weight loss fitness PWA with weight tracking, calorie and intake logging, structured diet plans, dynamic warmups, and progressive-to-advanced workouts." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0F172A" />
+    <meta name="theme-color" content="#111317" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -22,8 +22,21 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('kinetix_theme_v1');
+          if (saved !== 'light') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
   </head>
-  <body class="bg-[#F7F8FA] text-slate-900 antialiased selection:bg-orange-600/15 selection:text-orange-900">
+  <body class="bg-[#F5F7F9] text-slate-900 dark:bg-carbon-950 dark:text-zinc-100 antialiased selection:bg-volt-400/25 selection:text-volt-800 dark:selection:text-volt-300">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

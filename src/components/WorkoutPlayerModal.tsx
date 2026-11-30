@@ -199,13 +199,13 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="workout-player-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-xs sm:p-4"
     >
-      <div className="w-full max-w-2xl max-h-[92vh] overflow-hidden rounded-t-3xl sm:rounded-2xl border border-slate-200 bg-white shadow-2xl flex flex-col">
+      <div className="w-full max-w-2xl max-h-[92vh] overflow-hidden rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 shadow-2xl flex flex-col">
         {/* Top Modal Header */}
-        <div className="shrink-0 flex items-start justify-between gap-4 border-b border-slate-100 p-5 sm:p-6">
+        <div className="shrink-0 flex items-start justify-between gap-4 border-b border-slate-100 dark:border-carbon-700 p-5 sm:p-6">
           <div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-[#9BA1A6]">
               <span>{currentStep.phase}</span>
               <span className="mx-1.5" aria-hidden="true">·</span>
               <span className="font-mono tabular-nums">
@@ -216,7 +216,7 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
                 {totalDurationMin} min · {totalCaloriesBurned} kcal
               </span>
             </p>
-            <h2 id="workout-player-title" className="mt-1 text-xl font-semibold text-slate-900">
+            <h2 id="workout-player-title" className="mt-1 text-xl font-semibold text-[#12151A] dark:text-[#F3F5F7]">
               {routine.title}
             </h2>
           </div>
@@ -225,7 +225,7 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close workout player"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 dark:text-[#9BA1A6] hover:bg-slate-100 dark:hover:bg-carbon-800 hover:text-slate-900 dark:hover:text-white"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -233,12 +233,12 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
 
         {/* Optional Recommended Gym Warmup Toggle */}
         {recommendedWarmup && (
-          <div className="shrink-0 flex items-center justify-between gap-3 bg-slate-50 px-5 sm:px-6 py-3 border-b border-slate-100">
+          <div className="shrink-0 flex items-center justify-between gap-3 bg-slate-50 dark:bg-carbon-900 px-5 sm:px-6 py-3 border-b border-slate-100 dark:border-carbon-700">
             <div className="text-xs">
-              <span className="font-medium text-slate-900">
+              <span className="font-medium text-[#12151A] dark:text-[#F3F5F7]">
                 Include {recommendedWarmup.title}
               </span>
-              <span className="ml-2 text-slate-500 font-mono tabular-nums">
+              <span className="ml-2 text-slate-500 dark:text-[#9BA1A6] font-mono tabular-nums">
                 +{recommendedWarmup.durationMin} min · +{recommendedWarmup.caloriesBurned} kcal
               </span>
             </div>
@@ -251,12 +251,12 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
                 setStepIdx(0);
               }}
               className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
-                includeWarmup ? 'bg-orange-600' : 'bg-slate-300'
+                includeWarmup ? 'bg-volt-700 dark:bg-volt-400' : 'bg-slate-300 dark:bg-carbon-700'
               }`}
             >
               <span className="sr-only">Toggle recommended warmup</span>
               <span
-                className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-carbon-950 transition-transform ${
                   includeWarmup ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -268,10 +268,10 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
           {/* Progress & Volume Bar */}
           <div className="space-y-1.5">
-            <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-500">
+            <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-500 dark:text-[#9BA1A6]">
               <span>
                 Session progress ·{' '}
-                <span className="font-mono font-medium text-slate-900 tabular-nums">
+                <span className="font-mono font-medium text-[#12151A] dark:text-[#F3F5F7] tabular-nums">
                   {displayVolume.toLocaleString()} {unit} lifted
                 </span>
               </span>
@@ -279,49 +279,49 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
                 {doneSetsCount} / {totalSets} sets checked
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-carbon-800">
               <div
-                className="h-full rounded-full bg-orange-600 transition-all duration-200"
+                className="h-full rounded-full bg-volt-700 dark:bg-volt-400 transition-all duration-200"
                 style={{ width: `${Math.round(((safeStepIdx + 1) / steps.length) * 100)}%` }}
               />
             </div>
           </div>
 
           {/* Current Movement Detail */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
+          <div className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-slate-50/70 dark:bg-carbon-900 p-5 space-y-4">
             <div className="space-y-1">
-              <p className="text-xs font-medium text-orange-700">
+              <p className="text-xs font-medium text-volt-800 dark:text-volt-400">
                 {currentStep.phase} · {currentStep.exercise.targetMuscles}
               </p>
-              <h3 className="text-2xl font-semibold text-slate-900">
+              <h3 className="text-2xl font-semibold text-[#12151A] dark:text-[#F3F5F7]">
                 {currentStep.exercise.name}
               </h3>
-              <p className="flex items-center gap-1.5 text-sm font-medium text-slate-800 pt-0.5">
-                <Dumbbell className="h-4 w-4 text-slate-500 shrink-0" aria-hidden="true" />
+              <p className="flex items-center gap-1.5 text-sm font-medium text-slate-800 dark:text-zinc-200 pt-0.5">
+                <Dumbbell className="h-4 w-4 text-slate-500 dark:text-[#9BA1A6] shrink-0" aria-hidden="true" />
                 <span>Equipment: {currentStep.exercise.equipment}</span>
               </p>
-              <p className="text-xs text-slate-600 font-mono tabular-nums">
+              <p className="text-xs text-slate-600 dark:text-[#9BA1A6] font-mono tabular-nums">
                 Target: {currentStep.exercise.sets} sets × {currentStep.exercise.repsOrDuration} · Rest{' '}
                 {currentStep.exercise.restSec}s
               </p>
             </div>
 
-            <p className="text-sm text-slate-700 leading-relaxed">
-              <span className="font-medium text-slate-900">Coaching cue: </span>
+            <p className="text-sm text-slate-700 dark:text-zinc-300 leading-relaxed">
+              <span className="font-medium text-[#12151A] dark:text-[#F3F5F7]">Coaching cue: </span>
               {currentStep.exercise.cue}
             </p>
 
             {/* Interval / Rest Timer */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-200/80 pt-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-200/80 dark:border-carbon-700 pt-4">
               <div className="flex items-center gap-4">
-                <div className="flex items-center gap-1 rounded-lg bg-slate-200/70 p-1">
+                <div className="flex items-center gap-1 rounded-lg bg-slate-200/70 dark:bg-carbon-800 p-1">
                   <button
                     type="button"
                     onClick={() => setTimerMode('work')}
                     className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                       timerMode === 'work'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-carbon-850 text-[#12151A] dark:text-[#F3F5F7] shadow-xs'
+                        : 'text-slate-600 dark:text-[#9BA1A6] hover:text-slate-900 dark:hover:text-[#F3F5F7]'
                     }`}
                   >
                     Work
@@ -331,8 +331,8 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
                     onClick={() => setTimerMode('rest')}
                     className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                       timerMode === 'rest'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-carbon-850 text-[#12151A] dark:text-[#F3F5F7] shadow-xs'
+                        : 'text-slate-600 dark:text-[#9BA1A6] hover:text-slate-900 dark:hover:text-[#F3F5F7]'
                     }`}
                   >
                     Rest
@@ -341,7 +341,7 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
 
                 <span
                   aria-live="off"
-                  className="font-mono text-3xl font-semibold text-slate-900 tabular-nums"
+                  className="font-mono text-3xl font-semibold text-[#12151A] dark:text-steel-400 tabular-nums"
                 >
                   {formatTimer(secondsLeft)}
                 </span>
@@ -351,7 +351,7 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsRunning((r) => !r)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-slate-800 transition-colors min-h-[42px]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-zinc-100 px-4 py-2.5 text-xs font-medium text-white dark:text-carbon-950 hover:bg-slate-800 dark:hover:bg-white transition-colors min-h-[42px]"
                 >
                   {isRunning ? (
                     <>
@@ -376,7 +376,7 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
                     );
                   }}
                   aria-label="Reset interval timer"
-                  className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                  className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-carbon-800"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -384,11 +384,11 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
             </div>
 
             {/* Per-Set Weight & Reps Gym Logger */}
-            <div className="pt-2 border-t border-slate-200/80 space-y-2">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+            <div className="pt-2 border-t border-slate-200/80 dark:border-carbon-700 space-y-2">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-zinc-300">
                 <span>Log sets &amp; load</span>
                 {isWeightedExercise && (
-                  <span className="font-mono text-[11px] text-slate-500">
+                  <span className="font-mono text-[11px] text-slate-500 dark:text-[#9BA1A6]">
                     Load ({unit}) × Reps
                   </span>
                 )}
@@ -410,11 +410,11 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
                       key={setNum}
                       className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 transition-colors ${
                         entry.completed
-                          ? 'border-emerald-200 bg-emerald-50/70'
-                          : 'border-slate-200 bg-white'
+                          ? 'border-volt-200 dark:border-volt-400/35 bg-volt-50/70 dark:bg-volt-400/10'
+                          : 'border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850'
                       }`}
                     >
-                      <span className="font-mono text-xs font-semibold text-slate-700 w-12">
+                      <span className="font-mono text-xs font-semibold text-slate-700 dark:text-zinc-200 w-12">
                         Set {setNum}
                       </span>
 
@@ -433,9 +433,9 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
                               updateSetField(currentStep.exercise.id, setNum, 'load', e.target.value)
                             }
                             placeholder={unit}
-                            className="w-20 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 tabular-nums min-h-[36px]"
+                            className="w-20 rounded-lg border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-2.5 py-1.5 font-mono text-xs text-[#12151A] dark:text-[#F3F5F7] tabular-nums min-h-[36px]"
                           />
-                          <span className="text-xs text-slate-400">{unit} ×</span>
+                          <span className="text-xs text-slate-400 dark:text-[#9BA1A6]">{unit} ×</span>
                           <label className="sr-only" htmlFor={`${key}-reps`}>
                             Set {setNum} reps
                           </label>
@@ -449,12 +449,12 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
                               updateSetField(currentStep.exercise.id, setNum, 'reps', e.target.value)
                             }
                             placeholder="reps"
-                            className="w-16 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 tabular-nums min-h-[36px]"
+                            className="w-16 rounded-lg border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-2.5 py-1.5 font-mono text-xs text-[#12151A] dark:text-[#F3F5F7] tabular-nums min-h-[36px]"
                           />
-                          <span className="text-xs text-slate-400 hidden sm:inline">reps</span>
+                          <span className="text-xs text-slate-400 dark:text-[#9BA1A6] hidden sm:inline">reps</span>
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-500 font-mono flex-1">
+                        <span className="text-xs text-slate-500 dark:text-[#9BA1A6] font-mono flex-1">
                           {currentStep.exercise.repsOrDuration}
                         </span>
                       )}
@@ -466,8 +466,8 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
                         aria-label={`Set ${setNum}`}
                         className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors min-h-[36px] shrink-0 ${
                           entry.completed
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
+                            ? 'bg-volt-800 dark:bg-volt-400 text-white dark:text-carbon-950 font-semibold'
+                            : 'bg-slate-100 dark:bg-carbon-800 text-slate-800 dark:text-zinc-200 hover:bg-slate-200 dark:hover:bg-carbon-700'
                         }`}
                       >
                         {entry.completed && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -482,13 +482,13 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
         </div>
 
         {/* Pinned Step Navigation & Complete Footer */}
-        <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 border-t border-slate-100 bg-white">
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 border-t border-slate-100 dark:border-carbon-700 bg-white dark:bg-carbon-850">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
               disabled={safeStepIdx === 0}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 min-h-[44px]"
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-3.5 py-2.5 text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-carbon-800 disabled:opacity-40 min-h-[44px]"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               Previous
@@ -497,7 +497,7 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
               type="button"
               onClick={() => setStepIdx((i) => Math.min(steps.length - 1, i + 1))}
               disabled={safeStepIdx >= steps.length - 1}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 min-h-[44px]"
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-3.5 py-2.5 text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-carbon-800 disabled:opacity-40 min-h-[44px]"
             >
               Next
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -507,7 +507,7 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
           <button
             type="button"
             onClick={handleFinish}
-            className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-orange-700 transition-colors whitespace-nowrap min-h-[44px]"
+            className="inline-flex items-center gap-2 rounded-xl bg-volt-800 hover:bg-volt-700 dark:bg-volt-400 dark:hover:bg-volt-300 px-5 py-2.5 text-sm font-semibold text-white dark:text-carbon-950 transition-colors whitespace-nowrap min-h-[44px]"
           >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             Complete &amp; Log ({totalCaloriesBurned} kcal)

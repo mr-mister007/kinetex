@@ -149,22 +149,22 @@ export const WeightView: React.FC<WeightViewProps> = ({
       {/* Header + Unit Switch */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm text-slate-500">Body Weight &amp; Composition</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">
+          <p className="text-sm text-slate-500 dark:text-[#9BA1A6]">Body Weight &amp; Composition</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#12151A] dark:text-[#F3F5F7]">
             Weight Tracker
           </h1>
         </div>
 
         <div className="flex items-center gap-3">
           {savedNotice && (
-            <span role="status" aria-live="polite" className="text-xs font-medium text-emerald-700">
+            <span role="status" aria-live="polite" className="text-xs font-medium text-volt-800 dark:text-volt-400">
               {savedNotice}
             </span>
           )}
           <div
             role="group"
             aria-label="Weight display unit"
-            className="flex items-center gap-1 rounded-lg bg-slate-200/70 p-1"
+            className="flex items-center gap-1 rounded-lg bg-slate-200/70 dark:bg-carbon-850 border border-transparent dark:border-carbon-700 p-1"
           >
             {(['kg', 'lbs'] as WeightUnit[]).map((u) => (
               <button
@@ -174,8 +174,8 @@ export const WeightView: React.FC<WeightViewProps> = ({
                 aria-pressed={profile.unit === u}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors min-h-[34px] ${
                   profile.unit === u
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-carbon-800 text-[#12151A] dark:text-[#F3F5F7] shadow-xs'
+                    : 'text-slate-600 dark:text-[#9BA1A6] hover:text-slate-900 dark:hover:text-[#F3F5F7]'
                 }`}
               >
                 {u}
@@ -187,65 +187,65 @@ export const WeightView: React.FC<WeightViewProps> = ({
 
       {/* 4-Column Weight KPI Strip */}
       <section aria-label="Weight progress summary" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs text-slate-500">Current Weight</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
+        <div className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-5">
+          <p className="text-xs text-slate-500 dark:text-[#9BA1A6]">Current Weight</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[#12151A] dark:text-[#F3F5F7] tabular-nums">
             {weights.length > 0 ? formatWeight(analytics.currentKg, profile.unit) : '—'}
           </p>
-          <p className="mt-1 text-xs text-slate-500 tabular-nums">
+          <p className="mt-1 text-xs text-slate-500 dark:text-[#9BA1A6] tabular-nums">
             {weights.length > 0
               ? `Start ${formatWeight(analytics.startKg, profile.unit)}`
               : 'No weigh-in logged yet'}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs text-slate-500">Total Change</p>
+        <div className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-5">
+          <p className="text-xs text-slate-500 dark:text-[#9BA1A6]">Total Change</p>
           <p
             className={`mt-2 font-mono text-2xl font-semibold tabular-nums ${
               weights.length === 0
-                ? 'text-slate-900'
+                ? 'text-[#12151A] dark:text-[#F3F5F7]'
                 : analytics.totalChangeKg <= 0
-                  ? 'text-emerald-700'
-                  : 'text-amber-700'
+                  ? 'text-volt-800 dark:text-volt-400'
+                  : 'text-amber-700 dark:text-gold-400'
             }`}
           >
             {weights.length > 0
               ? `${analytics.totalChangeKg > 0 ? '+' : ''}${formatWeight(analytics.totalChangeKg, profile.unit)}`
               : '—'}
           </p>
-          <p className="mt-1 text-xs text-slate-500 tabular-nums">
+          <p className="mt-1 text-xs text-slate-500 dark:text-[#9BA1A6] tabular-nums">
             {weights.length > 0 ? `${analytics.progressPct}% of target loss` : 'Awaiting baseline'}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs text-slate-500">Remaining to Goal</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
+        <div className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-5">
+          <p className="text-xs text-slate-500 dark:text-[#9BA1A6]">Remaining to Goal</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[#12151A] dark:text-[#F3F5F7] tabular-nums">
             {weights.length === 0
               ? '—'
               : analytics.remainingToGoalKg <= 0
                 ? 'Goal reached'
                 : formatWeight(analytics.remainingToGoalKg, profile.unit)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 tabular-nums">
+          <p className="mt-1 text-xs text-slate-500 dark:text-[#9BA1A6] tabular-nums">
             Target {formatWeight(profile.goalWeightKg, profile.unit)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs text-slate-500">BMI &amp; Weekly Pace</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
+        <div className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-5">
+          <p className="text-xs text-slate-500 dark:text-[#9BA1A6]">BMI &amp; Weekly Pace</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[#12151A] dark:text-[#F3F5F7] tabular-nums">
             {weights.length > 0 ? (
               <>
                 {bmi.bmi}{' '}
-                <span className="font-sans text-sm font-medium text-slate-600">{bmi.category}</span>
+                <span className="font-sans text-sm font-medium text-slate-600 dark:text-zinc-300">{bmi.category}</span>
               </>
             ) : (
               '—'
             )}
           </p>
-          <p className="mt-1 text-xs text-slate-500 tabular-nums">
+          <p className="mt-1 text-xs text-slate-500 dark:text-[#9BA1A6] tabular-nums">
             {weights.length < 2
               ? 'Log 2+ weigh-ins for pace'
               : analytics.estimatedWeeksToGoal !== null && analytics.estimatedWeeksToGoal > 0
@@ -260,20 +260,20 @@ export const WeightView: React.FC<WeightViewProps> = ({
         {/* Interactive Weight Trend Chart */}
         <section
           aria-label="Weight trend chart"
-          className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-6 space-y-5"
+          className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-6 space-y-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">Weight Trend</h2>
+              <h2 className="text-lg font-semibold text-[#12151A] dark:text-[#F3F5F7]">Weight Trend</h2>
               {activePoint && (
-                <p className="mt-0.5 text-xs text-slate-500 font-mono tabular-nums">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#9BA1A6] font-mono tabular-nums">
                   {activePoint.date} · {formatWeight(activePoint.weightKg, profile.unit)}
                   {activePoint.bodyFatPct !== undefined ? ` · ${activePoint.bodyFatPct}% BF` : ''}
                   {activePoint.note ? ` · ${activePoint.note}` : ''}
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+            <div className="flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-carbon-900 p-1">
               {(['7d', '30d', '90d', 'all'] as RangeFilter[]).map((r) => (
                 <button
                   key={r}
@@ -281,8 +281,8 @@ export const WeightView: React.FC<WeightViewProps> = ({
                   onClick={() => setRange(r)}
                   className={`rounded-md px-2.5 py-1 text-xs font-medium uppercase transition-colors ${
                     range === r
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-carbon-800 text-[#12151A] dark:text-[#F3F5F7] shadow-xs'
+                      : 'text-slate-600 dark:text-[#9BA1A6] hover:text-slate-900 dark:hover:text-[#F3F5F7]'
                   }`}
                 >
                   {r}
@@ -292,7 +292,7 @@ export const WeightView: React.FC<WeightViewProps> = ({
           </div>
 
           {!chartGeometry || chartEntries.length === 0 ? (
-            <div className="py-16 text-center text-sm text-slate-500">
+            <div className="py-16 text-center text-sm text-slate-500 dark:text-[#9BA1A6]">
               Log your first weigh-in to plot your weight loss curve.
             </div>
           ) : (
@@ -305,8 +305,8 @@ export const WeightView: React.FC<WeightViewProps> = ({
               >
                 <defs>
                   <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#EA580C" stopOpacity="0.18" />
-                    <stop offset="100%" stopColor="#EA580C" stopOpacity="0.0" />
+                    <stop offset="0%" stopColor="#84CC16" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="#84CC16" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
 
@@ -318,14 +318,14 @@ export const WeightView: React.FC<WeightViewProps> = ({
                       x2={svgW - padR}
                       y1={tick.y}
                       y2={tick.y}
-                      stroke="#E2E8F0"
+                      className="stroke-slate-200 dark:stroke-carbon-700"
                       strokeWidth="1"
                     />
                     <text
                       x={padL - 8}
                       y={tick.y + 4}
                       textAnchor="end"
-                      className="fill-slate-400 font-mono text-[10px]"
+                      className="fill-slate-400 dark:fill-[#9BA1A6] font-mono text-[10px]"
                     >
                       {tick.label}
                     </text>
@@ -338,7 +338,7 @@ export const WeightView: React.FC<WeightViewProps> = ({
                   x2={svgW - padR}
                   y1={chartGeometry.goalY}
                   y2={chartGeometry.goalY}
-                  stroke="#16A34A"
+                  stroke="#2D9CDB"
                   strokeWidth="1.5"
                   strokeDasharray="5 5"
                 />
@@ -346,7 +346,7 @@ export const WeightView: React.FC<WeightViewProps> = ({
                   x={svgW - padR - 4}
                   y={chartGeometry.goalY - 6}
                   textAnchor="end"
-                  className="fill-emerald-700 font-mono text-[10px] font-medium"
+                  className="fill-steel-700 dark:fill-steel-400 font-mono text-[10px] font-medium"
                 >
                   Goal {chartGeometry.goalVal.toFixed(1)} {profile.unit}
                 </text>
@@ -358,7 +358,7 @@ export const WeightView: React.FC<WeightViewProps> = ({
                 <path
                   d={chartGeometry.linePath}
                   fill="none"
-                  stroke="#EA580C"
+                  className="stroke-volt-700 dark:stroke-volt-400"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -379,8 +379,8 @@ export const WeightView: React.FC<WeightViewProps> = ({
                         r={isSelected ? 6 : 4}
                         className={`cursor-pointer transition-colors ${
                           isSelected
-                            ? 'fill-slate-900 stroke-white stroke-2'
-                            : 'fill-orange-600 stroke-white stroke-2'
+                            ? 'fill-slate-900 dark:fill-white stroke-white dark:stroke-carbon-850 stroke-2'
+                            : 'fill-volt-700 dark:fill-volt-400 stroke-white dark:stroke-carbon-850 stroke-2'
                         }`}
                         onClick={() => setSelectedPointId(pt.entry.id)}
                       />
@@ -389,7 +389,7 @@ export const WeightView: React.FC<WeightViewProps> = ({
                           x={pt.x}
                           y={svgH - 8}
                           textAnchor="middle"
-                          className="fill-slate-400 font-mono text-[10px]"
+                          className="fill-slate-400 dark:fill-[#9BA1A6] font-mono text-[10px]"
                         >
                           {pt.entry.date.slice(5)}
                         </text>
@@ -405,16 +405,16 @@ export const WeightView: React.FC<WeightViewProps> = ({
         {/* Log New Weight Entry Form */}
         <section
           aria-label="Log new weigh-in"
-          className="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-6"
+          className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-6"
         >
-          <h2 className="text-lg font-semibold text-slate-900">Log Weigh-In</h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <h2 className="text-lg font-semibold text-[#12151A] dark:text-[#F3F5F7]">Log Weigh-In</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-[#9BA1A6]">
             Weigh in at the same time each morning for accurate trend lines.
           </p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
             <div>
-              <label htmlFor="weight-date-input" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="weight-date-input" className="block text-xs font-medium text-slate-700 dark:text-zinc-300">
                 Date *
               </label>
               <input
@@ -422,17 +422,17 @@ export const WeightView: React.FC<WeightViewProps> = ({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-slate-900 focus:outline-none min-h-[44px]"
+                className="mt-1 w-full rounded-xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-3.5 py-2.5 font-mono text-sm text-[#12151A] dark:text-[#F3F5F7] focus:border-volt-700 dark:focus:border-volt-400 focus:outline-none min-h-[44px]"
               />
               {errors.date && (
-                <p role="alert" className="mt-1 text-xs text-red-600">
+                <p role="alert" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                   {errors.date}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="weight-value-input" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="weight-value-input" className="block text-xs font-medium text-slate-700 dark:text-zinc-300">
                 Weight ({profile.unit}) *
               </label>
               <input
@@ -443,10 +443,10 @@ export const WeightView: React.FC<WeightViewProps> = ({
                 value={weightInput}
                 onChange={(e) => setWeightInput(e.target.value)}
                 placeholder={profile.unit === 'kg' ? '79.2' : '174.6'}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-slate-900 focus:outline-none min-h-[44px]"
+                className="mt-1 w-full rounded-xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-3.5 py-2.5 font-mono text-sm text-[#12151A] dark:text-[#F3F5F7] placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-volt-700 dark:focus:border-volt-400 focus:outline-none min-h-[44px]"
               />
               {errors.weight && (
-                <p role="alert" className="mt-1 text-xs text-red-600">
+                <p role="alert" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                   {errors.weight}
                 </p>
               )}
@@ -454,7 +454,7 @@ export const WeightView: React.FC<WeightViewProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="bodyfat-input" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="bodyfat-input" className="block text-xs font-medium text-slate-700 dark:text-zinc-300">
                   Body fat %
                 </label>
                 <input
@@ -465,16 +465,16 @@ export const WeightView: React.FC<WeightViewProps> = ({
                   value={bodyFatInput}
                   onChange={(e) => setBodyFatInput(e.target.value)}
                   placeholder="20.8"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-slate-900 focus:outline-none min-h-[44px]"
+                  className="mt-1 w-full rounded-xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-3.5 py-2.5 font-mono text-sm text-[#12151A] dark:text-[#F3F5F7] placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-volt-700 dark:focus:border-volt-400 focus:outline-none min-h-[44px]"
                 />
                 {errors.bodyFatPct && (
-                  <p role="alert" className="mt-1 text-xs text-red-600">
+                  <p role="alert" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                     {errors.bodyFatPct}
                   </p>
                 )}
               </div>
               <div>
-                <label htmlFor="waist-input" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="waist-input" className="block text-xs font-medium text-slate-700 dark:text-zinc-300">
                   Waist (cm)
                 </label>
                 <input
@@ -485,13 +485,13 @@ export const WeightView: React.FC<WeightViewProps> = ({
                   value={waistInput}
                   onChange={(e) => setWaistInput(e.target.value)}
                   placeholder="88.5"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-slate-900 focus:outline-none min-h-[44px]"
+                  className="mt-1 w-full rounded-xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-3.5 py-2.5 font-mono text-sm text-[#12151A] dark:text-[#F3F5F7] placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-volt-700 dark:focus:border-volt-400 focus:outline-none min-h-[44px]"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="weight-note-input" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="weight-note-input" className="block text-xs font-medium text-slate-700 dark:text-zinc-300">
                 Note (optional)
               </label>
               <input
@@ -500,13 +500,13 @@ export const WeightView: React.FC<WeightViewProps> = ({
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
                 placeholder="Morning fasted"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none min-h-[44px]"
+                className="mt-1 w-full rounded-xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-3.5 py-2.5 text-sm text-[#12151A] dark:text-[#F3F5F7] placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-volt-700 dark:focus:border-volt-400 focus:outline-none min-h-[44px]"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-orange-600 py-3 text-sm font-medium text-white hover:bg-orange-700 transition-colors min-h-[44px]"
+              className="w-full rounded-xl bg-volt-800 hover:bg-volt-700 dark:bg-volt-400 dark:hover:bg-volt-300 py-3 text-sm font-semibold text-white dark:text-carbon-950 transition-colors min-h-[44px]"
             >
               Save Weight Entry
             </button>
@@ -517,24 +517,24 @@ export const WeightView: React.FC<WeightViewProps> = ({
       {/* Weight History Table */}
       <section
         aria-label="Weight history log"
-        className="rounded-2xl border border-slate-200 bg-white overflow-hidden"
+        className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 overflow-hidden"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <h2 className="text-base font-semibold text-slate-900">Weigh-In History</h2>
-          <span className="font-mono text-xs text-slate-500 tabular-nums">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-carbon-700">
+          <h2 className="text-base font-semibold text-[#12151A] dark:text-[#F3F5F7]">Weigh-In History</h2>
+          <span className="font-mono text-xs text-slate-500 dark:text-[#9BA1A6] tabular-nums">
             {descendingWeights.length} entries
           </span>
         </div>
 
         {descendingWeights.length === 0 ? (
-          <p className="py-10 text-center text-sm text-slate-500">
+          <p className="py-10 text-center text-sm text-slate-500 dark:text-[#9BA1A6]">
             No weigh-ins saved yet. Use the Log Weigh-In form above to record your first entry.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-100 text-xs font-medium text-slate-500">
+                <tr className="border-b border-slate-100 dark:border-carbon-700 text-xs font-medium text-slate-500 dark:text-[#9BA1A6]">
                   <th className="py-3 pl-6 pr-3">Date</th>
                   <th className="py-3 px-3 text-right">Weight</th>
                   <th className="py-3 px-3 text-right">Change</th>
@@ -543,36 +543,42 @@ export const WeightView: React.FC<WeightViewProps> = ({
                   <th className="py-3 pl-3 pr-6 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-100 dark:divide-carbon-700 text-sm">
                 {descendingWeights.map((entry, idx) => {
                   const prev = descendingWeights[idx + 1];
                   const diffKg = prev
                     ? Math.round((entry.weightKg - prev.weightKg) * 10) / 10
                     : null;
                   return (
-                    <tr key={entry.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 pl-6 pr-3 font-mono text-slate-700 tabular-nums whitespace-nowrap">
+                    <tr key={entry.id} className="hover:bg-slate-50/70 dark:hover:bg-carbon-800/50 transition-colors">
+                      <td className="py-3 pl-6 pr-3 font-mono text-slate-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                         {entry.date}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-semibold text-slate-900 tabular-nums whitespace-nowrap">
+                      <td className="py-3 px-3 text-right font-mono font-semibold text-[#12151A] dark:text-[#F3F5F7] tabular-nums whitespace-nowrap">
                         {formatWeight(entry.weightKg, profile.unit)}
                       </td>
                       <td className="py-3 px-3 text-right font-mono text-xs tabular-nums whitespace-nowrap">
                         {diffKg === null ? (
-                          <span className="text-slate-400">Baseline</span>
+                          <span className="text-slate-400 dark:text-zinc-500">Baseline</span>
                         ) : diffKg === 0 ? (
-                          <span className="text-slate-500">0.0 {profile.unit}</span>
+                          <span className="text-slate-500 dark:text-[#9BA1A6]">0.0 {profile.unit}</span>
                         ) : (
-                          <span className={diffKg < 0 ? 'text-emerald-700' : 'text-amber-700'}>
+                          <span
+                            className={
+                              diffKg < 0
+                                ? 'text-volt-800 dark:text-volt-400'
+                                : 'text-amber-700 dark:text-gold-400'
+                            }
+                          >
                             {diffKg > 0 ? '+' : ''}
                             {formatWeight(diffKg, profile.unit)}
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono text-slate-600 tabular-nums whitespace-nowrap">
+                      <td className="py-3 px-3 text-right font-mono text-slate-600 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                         {entry.bodyFatPct !== undefined ? `${entry.bodyFatPct.toFixed(1)}%` : '—'}
                       </td>
-                      <td className="py-3 px-3 text-slate-600 max-w-[240px] truncate">
+                      <td className="py-3 px-3 text-slate-600 dark:text-zinc-300 max-w-[240px] truncate">
                         {entry.note ?? '—'}
                       </td>
                       <td className="py-3 pl-3 pr-6 text-right">
@@ -580,7 +586,7 @@ export const WeightView: React.FC<WeightViewProps> = ({
                           type="button"
                           onClick={() => onDeleteWeight(entry.id)}
                           aria-label={`Delete weigh-in on ${entry.date}`}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 dark:text-zinc-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>

@@ -1,15 +1,57 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Carbon & Volt Steel Performance Palette */
+  --color-carbon-950: #111317;
+  --color-carbon-900: #161A20;
+  --color-carbon-850: #1A1E24;
+  --color-carbon-800: #222730;
+  --color-carbon-700: #2C323B;
+  --color-carbon-600: #3A424E;
+
+  --color-volt-50: #F4FCE3;
+  --color-volt-200: #D9F99D;
+  --color-volt-300: #D6FA6B;
+  --color-volt-400: #C6F63B;
+  --color-volt-700: #4D7C0F;
+  --color-volt-800: #3F6212;
+
+  --color-steel-400: #38BDF8;
+  --color-steel-500: #2D9CDB;
+  --color-steel-700: #0369A1;
+
+  --color-gold-400: #F2C94C;
 }
 
 @layer base {
+  html,
+  body,
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    letter-spacing: 0.005em;
   }
 
   h1, h2, h3, .font-display {
