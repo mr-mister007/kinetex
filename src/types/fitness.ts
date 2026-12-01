@@ -1,4 +1,4 @@
-export type NavTab = 'overview' | 'intake' | 'weight' | 'diet' | 'workouts';
+export type NavTab = 'today' | 'food' | 'workouts' | 'weight';
 
 export type WeightUnit = 'kg' | 'lbs';
 export type MealCategory = 'breakfast' | 'lunch' | 'dinner' | 'snack';
@@ -6,7 +6,20 @@ export type SexType = 'male' | 'female' | 'other';
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
 export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced';
 export type WorkoutCategory = 'warmup' | 'hiit' | 'strength' | 'core' | 'cardio';
-export type DietStyle = 'high-protein' | 'mediterranean' | 'low-carb' | 'plant-based';
+export type DietStyle = 'high-protein' | 'indian' | 'mediterranean' | 'low-carb' | 'plant-based';
+
+export type FoodCuisine = 'indian' | 'global';
+
+export type FoodFilterKey =
+  | 'all'
+  | 'indian'
+  | 'south-indian'
+  | 'north-indian'
+  | 'sprouts-veg'
+  | 'non-veg-egg'
+  | 'rice-roti'
+  | 'snacks-drinks'
+  | 'global';
 
 export interface UserProfile {
   name: string;
@@ -44,6 +57,8 @@ export interface FoodCatalogItem {
   fatG: number;
   fiberG: number;
   category: MealCategory;
+  cuisine?: FoodCuisine;
+  tags?: string[];
 }
 
 export interface LoggedMeal {

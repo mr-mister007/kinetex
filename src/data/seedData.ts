@@ -5,6 +5,7 @@ import type {
   WeightLossWorkoutPlan,
   WorkoutRoutine,
 } from '../types/fitness';
+import { INDIAN_DIET_PLANS, INDIAN_FOOD_CATALOG } from './indianFoods';
 
 export const IMAGES = {
   workoutHiitAdvanced: '/src/assets/images/workout_hiit_advanced_1796015415444.jpg',
@@ -13,32 +14,38 @@ export const IMAGES = {
   dietMediterranean: '/src/assets/images/diet_mediterranean_1796015418205.jpg',
 } as const;
 
+const GLOBAL_FOOD_CATALOG: FoodCatalogItem[] = [
+  { id: 'f1', name: 'Greek Yogurt (0% Fat) & Berries', servingLabel: '200g bowl', calories: 195, proteinG: 20, carbsG: 22, fatG: 2, fiberG: 4, category: 'breakfast', cuisine: 'global' },
+  { id: 'f2', name: 'Rolled Oats with Whey Isolate', servingLabel: '1 bowl (60g oats + 1 scoop)', calories: 365, proteinG: 32, carbsG: 46, fatG: 6, fiberG: 6, category: 'breakfast', cuisine: 'global' },
+  { id: 'f3', name: 'Egg White & Spinach Omelette', servingLabel: '4 egg whites + 1 whole egg', calories: 225, proteinG: 25, carbsG: 4, fatG: 10, fiberG: 2, category: 'breakfast', cuisine: 'global', tags: ['non-veg-egg'] },
+  { id: 'f4', name: 'Avocado Sourdough Toast + Poached Egg', servingLabel: '1 slice + 1/2 avocado + egg', calories: 340, proteinG: 14, carbsG: 31, fatG: 18, fiberG: 7, category: 'breakfast', cuisine: 'global', tags: ['non-veg-egg'] },
+  { id: 'f5', name: 'Protein Chia Pudding', servingLabel: '1 jar (250ml almond milk)', calories: 270, proteinG: 22, carbsG: 19, fatG: 11, fiberG: 9, category: 'breakfast', cuisine: 'global' },
+  { id: 'f6', name: 'Grilled Chicken Breast & Quinoa Bowl', servingLabel: '180g chicken + 120g quinoa', calories: 485, proteinG: 52, carbsG: 38, fatG: 12, fiberG: 6, category: 'lunch', cuisine: 'global', tags: ['non-veg-egg'] },
+  { id: 'f7', name: 'Seared Wild Salmon & Asparagus', servingLabel: '170g salmon + roasted greens', calories: 440, proteinG: 40, carbsG: 10, fatG: 25, fiberG: 4, category: 'dinner', cuisine: 'global', tags: ['non-veg-egg'] },
+  { id: 'f8', name: 'Lean Turkey & Lentil Chili', servingLabel: '350g bowl', calories: 390, proteinG: 36, carbsG: 39, fatG: 9, fiberG: 11, category: 'lunch', cuisine: 'global', tags: ['non-veg-egg'] },
+  { id: 'f9', name: 'Mediterranean Chickpea & Tuna Salad', servingLabel: '1 large bowl', calories: 410, proteinG: 35, carbsG: 34, fatG: 14, fiberG: 8, category: 'lunch', cuisine: 'global', tags: ['non-veg-egg'] },
+  { id: 'f10', name: 'Crispy Tofu & Broccoli Stir-Fry', servingLabel: '200g tofu + brown rice', calories: 420, proteinG: 28, carbsG: 44, fatG: 14, fiberG: 7, category: 'dinner', cuisine: 'global' },
+  { id: 'f11', name: 'Sirloin Steak & Sweet Potato Mash', servingLabel: '170g lean steak + 150g potato', calories: 495, proteinG: 46, carbsG: 34, fatG: 18, fiberG: 5, category: 'dinner', cuisine: 'global', tags: ['non-veg-egg'] },
+  { id: 'f12', name: 'Baked Cod with Herb Cauliflower Rice', servingLabel: '200g cod + 200g veg', calories: 310, proteinG: 42, carbsG: 14, fatG: 8, fiberG: 5, category: 'dinner', cuisine: 'global', tags: ['non-veg-egg'] },
+  { id: 'f13', name: 'Shrimp & Zucchini Noodle Garlic Toss', servingLabel: '180g shrimp + zoodles', calories: 295, proteinG: 38, carbsG: 12, fatG: 9, fiberG: 3, category: 'dinner', cuisine: 'global', tags: ['non-veg-egg'] },
+  { id: 'f14', name: 'Chicken Shawarma Lettuce Wraps', servingLabel: '160g spiced chicken + tzatziki', calories: 360, proteinG: 41, carbsG: 16, fatG: 14, fiberG: 3, category: 'lunch', cuisine: 'global', tags: ['non-veg-egg'] },
+  { id: 'f15', name: 'Cottage Cheese & Pineapple Cup', servingLabel: '180g low-fat cottage cheese', calories: 185, proteinG: 21, carbsG: 18, fatG: 3, fiberG: 1, category: 'snack', cuisine: 'global', tags: ['snacks-drinks'] },
+  { id: 'f16', name: 'Whey Isolate Protein Shake', servingLabel: '1 scoop (32g) in water', calories: 120, proteinG: 26, carbsG: 2, fatG: 1, fiberG: 0, category: 'snack', cuisine: 'global', tags: ['snacks-drinks'] },
+  { id: 'f17', name: 'Raw Almonds & Crisp Apple', servingLabel: '20g almonds + 1 medium apple', calories: 210, proteinG: 5, carbsG: 27, fatG: 10, fiberG: 6, category: 'snack', cuisine: 'global', tags: ['snacks-drinks'] },
+  { id: 'f18', name: 'Roasted Edamame Pods', servingLabel: '120g shelled edamame', calories: 155, proteinG: 14, carbsG: 12, fatG: 6, fiberG: 6, category: 'snack', cuisine: 'global', tags: ['snacks-drinks'] },
+  { id: 'f19', name: 'Hard-Boiled Eggs (2)', servingLabel: '2 large eggs', calories: 156, proteinG: 13, carbsG: 1, fatG: 11, fiberG: 0, category: 'snack', cuisine: 'global', tags: ['non-veg-egg', 'snacks-drinks'] },
+  { id: 'f20', name: 'Black Coffee / Americano', servingLabel: '350ml unsweetened', calories: 5, proteinG: 0, carbsG: 1, fatG: 0, fiberG: 0, category: 'breakfast', cuisine: 'global', tags: ['snacks-drinks'] },
+  { id: 'f21', name: 'Green Matcha Protein Smoothie', servingLabel: '400ml', calories: 245, proteinG: 27, carbsG: 21, fatG: 6, fiberG: 4, category: 'snack', cuisine: 'global', tags: ['snacks-drinks'] },
+  { id: 'f22', name: 'Poke Bowl with Ahi Tuna & Edamame', servingLabel: '1 bowl (light rice)', calories: 470, proteinG: 40, carbsG: 48, fatG: 12, fiberG: 6, category: 'lunch', cuisine: 'global', tags: ['non-veg-egg'] },
+];
+
 export const FOOD_CATALOG: FoodCatalogItem[] = [
-  { id: 'f1', name: 'Greek Yogurt (0% Fat) & Berries', servingLabel: '200g bowl', calories: 195, proteinG: 20, carbsG: 22, fatG: 2, fiberG: 4, category: 'breakfast' },
-  { id: 'f2', name: 'Rolled Oats with Whey Isolate', servingLabel: '1 bowl (60g oats + 1 scoop)', calories: 365, proteinG: 32, carbsG: 46, fatG: 6, fiberG: 6, category: 'breakfast' },
-  { id: 'f3', name: 'Egg White & Spinach Omelette', servingLabel: '4 egg whites + 1 whole egg', calories: 225, proteinG: 25, carbsG: 4, fatG: 10, fiberG: 2, category: 'breakfast' },
-  { id: 'f4', name: 'Avocado Sourdough Toast + Poached Egg', servingLabel: '1 slice + 1/2 avocado + egg', calories: 340, proteinG: 14, carbsG: 31, fatG: 18, fiberG: 7, category: 'breakfast' },
-  { id: 'f5', name: 'Protein Chia Pudding', servingLabel: '1 jar (250ml almond milk)', calories: 270, proteinG: 22, carbsG: 19, fatG: 11, fiberG: 9, category: 'breakfast' },
-  { id: 'f6', name: 'Grilled Chicken Breast & Quinoa Bowl', servingLabel: '180g chicken + 120g quinoa', calories: 485, proteinG: 52, carbsG: 38, fatG: 12, fiberG: 6, category: 'lunch' },
-  { id: 'f7', name: 'Seared Wild Salmon & Asparagus', servingLabel: '170g salmon + roasted greens', calories: 440, proteinG: 40, carbsG: 10, fatG: 25, fiberG: 4, category: 'dinner' },
-  { id: 'f8', name: 'Lean Turkey & Lentil Chili', servingLabel: '350g bowl', calories: 390, proteinG: 36, carbsG: 39, fatG: 9, fiberG: 11, category: 'lunch' },
-  { id: 'f9', name: 'Mediterranean Chickpea & Tuna Salad', servingLabel: '1 large bowl', calories: 410, proteinG: 35, carbsG: 34, fatG: 14, fiberG: 8, category: 'lunch' },
-  { id: 'f10', name: 'Crispy Tofu & Broccoli Stir-Fry', servingLabel: '200g tofu + brown rice', calories: 420, proteinG: 28, carbsG: 44, fatG: 14, fiberG: 7, category: 'dinner' },
-  { id: 'f11', name: 'Sirloin Steak & Sweet Potato Mash', servingLabel: '170g lean steak + 150g potato', calories: 495, proteinG: 46, carbsG: 34, fatG: 18, fiberG: 5, category: 'dinner' },
-  { id: 'f12', name: 'Baked Cod with Herb Cauliflower Rice', servingLabel: '200g cod + 200g veg', calories: 310, proteinG: 42, carbsG: 14, fatG: 8, fiberG: 5, category: 'dinner' },
-  { id: 'f13', name: 'Shrimp & Zucchini Noodle Garlic Toss', servingLabel: '180g shrimp + zoodles', calories: 295, proteinG: 38, carbsG: 12, fatG: 9, fiberG: 3, category: 'dinner' },
-  { id: 'f14', name: 'Chicken Shawarma Lettuce Wraps', servingLabel: '160g spiced chicken + tzatziki', calories: 360, proteinG: 41, carbsG: 16, fatG: 14, fiberG: 3, category: 'lunch' },
-  { id: 'f15', name: 'Cottage Cheese & Pineapple Cup', servingLabel: '180g low-fat cottage cheese', calories: 185, proteinG: 21, carbsG: 18, fatG: 3, fiberG: 1, category: 'snack' },
-  { id: 'f16', name: 'Whey Isolate Protein Shake', servingLabel: '1 scoop (32g) in water', calories: 120, proteinG: 26, carbsG: 2, fatG: 1, fiberG: 0, category: 'snack' },
-  { id: 'f17', name: 'Raw Almonds & Crisp Apple', servingLabel: '20g almonds + 1 medium apple', calories: 210, proteinG: 5, carbsG: 27, fatG: 10, fiberG: 6, category: 'snack' },
-  { id: 'f18', name: 'Roasted Edamame Pods', servingLabel: '120g shelled edamame', calories: 155, proteinG: 14, carbsG: 12, fatG: 6, fiberG: 6, category: 'snack' },
-  { id: 'f19', name: 'Hard-Boiled Eggs (2)', servingLabel: '2 large eggs', calories: 156, proteinG: 13, carbsG: 1, fatG: 11, fiberG: 0, category: 'snack' },
-  { id: 'f20', name: 'Black Coffee / Americano', servingLabel: '350ml unsweetened', calories: 5, proteinG: 0, carbsG: 1, fatG: 0, fiberG: 0, category: 'breakfast' },
-  { id: 'f21', name: 'Green Matcha Protein Smoothie', servingLabel: '400ml', calories: 245, proteinG: 27, carbsG: 21, fatG: 6, fiberG: 4, category: 'snack' },
-  { id: 'f22', name: 'Poke Bowl with Ahi Tuna & Edamame', servingLabel: '1 bowl (light rice)', calories: 470, proteinG: 40, carbsG: 48, fatG: 12, fiberG: 6, category: 'lunch' },
+  ...INDIAN_FOOD_CATALOG,
+  ...GLOBAL_FOOD_CATALOG,
 ];
 
 export const DIET_PLANS: DietPlan[] = [
+  ...INDIAN_DIET_PLANS,
   {
     id: 'high-protein-cut',
     name: 'High-Protein Lean Cut',

@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
 import {
   Dumbbell,
-  LayoutDashboard,
+  Home,
   Moon,
   Plus,
-  Salad,
   Scale,
   Sun,
   Utensils,
 } from 'lucide-react';
-import { DietPlansView } from './components/DietPlansView';
+import { FoodView } from './components/FoodView';
 import { GoalsModal } from './components/GoalsModal';
-import { IntakeView } from './components/IntakeView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { OverviewView } from './components/OverviewView';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -23,12 +21,15 @@ import { useTheme } from './hooks/useTheme';
 import type { NavTab, WorkoutRoutine } from './types/fitness';
 import { computeWeightAnalytics, getLocalDateString } from './utils/fitnessMath';
 
-const NAV_ITEMS: { id: NavTab; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'overview', label: 'Overview', shortLabel: 'Home', icon: LayoutDashboard },
-  { id: 'intake', label: 'Intake', shortLabel: 'Intake', icon: Utensils },
-  { id: 'weight', label: 'Weight', shortLabel: 'Weight', icon: Scale },
-  { id: 'diet', label: 'Diet Plans', shortLabel: 'Diet', icon: Salad },
-  { id: 'workouts', label: 'Workouts', shortLabel: 'Workouts', icon: Dumbbell },
+const NAV_ITEMS: {
+  id: NavTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: 'today', label: 'Today', icon: Home },
+  { id: 'food', label: 'Food', icon: Utensils },
+  { id: 'workouts', label: 'Workouts', icon: Dumbbell },
+  { id: 'weight', label: 'Weight', icon: Scale },
 ];
 
 export default function App() {
@@ -54,7 +55,7 @@ export default function App() {
   } = useFitnessStore();
 
   const { theme, setTheme, toggleTheme } = useTheme();
-  const [activeTab, setActiveTab] = useState<NavTab>('overview');
+  const [activeTab, setActiveTab] = useState<NavTab>('today');
   const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
   const [activeSession, setActiveSession] = useState<{
     routine: WorkoutRoutine;
@@ -76,18 +77,18 @@ export default function App() {
     <div className="min-h-screen bg-[#F5F7F9] text-[#12151A] dark:bg-carbon-950 dark:text-[#F3F5F7] flex flex-col transition-colors duration-200">
       {/* Top Bar: 3-Zone Contract on Desktop, Compact 56px Header on Mobile */}
       <header className="sticky top-0 z-30 h-14 md:h-16 border-b border-slate-200 dark:border-carbon-700 bg-white/95 dark:bg-carbon-950/95 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-          {/* Zone 1: Single-element Brand Wordmark */}
+        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+          {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
-            onClick={() => setActiveTab('overview')}
+            onClick={() => setActiveTab('today')}
             className="font-display text-xl font-bold tracking-tight text-[#12151A] dark:text-[#F3F5F7] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt-700 dark:focus-visible:outline-volt-400 rounded-md"
           >
             Kinetix
           </button>
 
-          {/* Zone 2: 5 Clean Single-Line Nav Links (Desktop) */}
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
+          {/* Zone 2: 4 Clean Single-Line Nav Links (Desktop) */}
+          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-8">
             {NAV_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -114,31 +115,35 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Primary Action (+ PWA Install when browser triggers beforeinstallprompt / iOS) */}
+          {/* Zone 3: Single Primary Action (+ optional PWA Install button) */}
           <div className="flex items-center gap-2.5 shrink-0">
             <PWAInstallButton variant="header" />
             <button
               type="button"
-              onClick={() => setActiveTab('intake')}
+              onClick={() => setActiveTab('food')}
               className="inline-flex items-center gap-1.5 rounded-xl bg-volt-800 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-volt-700 dark:bg-volt-400 dark:text-carbon-950 dark:hover:bg-volt-300 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Log Meal
+              Log Food
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Content Canvas */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-24 md:pb-14">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-24 md:pb-14">
         {loading ? (
           <div className="py-20 text-center space-y-2">
-            <p className="text-sm font-medium text-slate-700 dark:text-zinc-200">Connecting to your fitness database...</p>
-            <p className="text-xs text-slate-500 dark:text-[#9BA1A6]">Syncing profile, intake, weight logs, and gym sessions</p>
+            <p className="text-sm font-medium text-slate-700 dark:text-zinc-200">
+              Loading your fitness log...
+            </p>
+            <p className="text-xs text-slate-500 dark:text-[#9BA1A6]">
+              Syncing your weight, meals, and workouts
+            </p>
           </div>
         ) : (
           <>
-            {activeTab === 'overview' && (
+            {activeTab === 'today' && (
               <OverviewView
                 state={state}
                 selectedDate={selectedDate}
@@ -148,37 +153,21 @@ export default function App() {
                 onSelectDate={setSelectedDate}
                 onNavigate={setActiveTab}
                 onAddWater={addWater}
+                onLogWeight={logWeight}
                 onStartWorkout={handleStartWorkout}
                 onOpenGoalsModal={() => setShowGoalsModal(true)}
               />
             )}
 
-            {activeTab === 'intake' && (
-              <IntakeView
+            {activeTab === 'food' && (
+              <FoodView
                 state={state}
                 selectedDate={selectedDate}
                 onAddMeal={addMeal}
                 onAddDietMeal={addDietMealToDate}
                 onDeleteMeal={deleteMeal}
                 onAddWater={addWater}
-              />
-            )}
-
-            {activeTab === 'weight' && (
-              <WeightView
-                state={state}
-                onLogWeight={logWeight}
-                onDeleteWeight={deleteWeight}
-                onChangeUnit={(unit) => updateProfile({ unit })}
-              />
-            )}
-
-            {activeTab === 'diet' && (
-              <DietPlansView
-                state={state}
-                selectedDate={selectedDate}
                 onActivatePlan={activateDietPlan}
-                onLogDietMeal={addDietMealToDate}
                 onToggleGroceryItem={toggleGroceryItem}
               />
             )}
@@ -192,14 +181,23 @@ export default function App() {
                 onDeleteCompletedWorkout={deleteCompletedWorkout}
               />
             )}
+
+            {activeTab === 'weight' && (
+              <WeightView
+                state={state}
+                onLogWeight={logWeight}
+                onDeleteWeight={deleteWeight}
+                onChangeUnit={(unit) => updateProfile({ unit })}
+              />
+            )}
           </>
         )}
       </main>
 
       {/* Quiet Desktop Footer */}
       <footer className="hidden md:block border-t border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-950">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8 py-4 text-xs text-slate-500 dark:text-[#9BA1A6]">
-          <span>Kinetix · Cloud-Synced Fitness &amp; Gym PWA</span>
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 lg:px-8 py-4 text-xs text-slate-500 dark:text-[#9BA1A6]">
+          <span>Kinetix · Simple Gym &amp; Weight-Loss Tracker</span>
           <div className="flex items-center gap-5">
             <button
               type="button"
@@ -223,18 +221,18 @@ export default function App() {
               onClick={() => setShowGoalsModal(true)}
               className="font-medium text-slate-600 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white transition-colors"
             >
-              Calorie Targets &amp; Device Sync Key
+              Weight &amp; Calorie Goals
             </button>
           </div>
         </div>
       </footer>
 
-      {/* Mobile Fixed Thumb-Zone Bottom Tab Bar */}
+      {/* Mobile Fixed Thumb-Zone Bottom Tab Bar (4 Clean Tabs) */}
       <nav
         aria-label="Mobile navigation"
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 border-t border-slate-200 dark:border-carbon-700 bg-white/95 dark:bg-carbon-950/95 backdrop-blur-md pb-safe"
       >
-        <div className="grid h-full grid-cols-5 items-center">
+        <div className="grid h-full grid-cols-4 items-center">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -251,8 +249,8 @@ export default function App() {
                 }`}
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />
-                <span className="mt-0.5 text-[10px] font-medium tracking-tight">
-                  {item.shortLabel}
+                <span className="mt-0.5 text-[11px] font-medium tracking-tight">
+                  {item.label}
                 </span>
               </button>
             );
@@ -275,12 +273,20 @@ export default function App() {
       {showGoalsModal && (
         <GoalsModal
           profile={state.profile}
-          currentWeightKg={weightStats.currentKg}
+          currentWeightKg={state.weights.length > 0 ? weightStats.currentKg : null}
           profileId={profileId}
           onSwitchProfileId={switchProfileId}
           theme={theme}
           onSetTheme={setTheme}
-          onSave={updateProfile}
+          onSave={(patch, updatedCurrentWeightKg) => {
+            updateProfile(patch);
+            if (updatedCurrentWeightKg !== undefined) {
+              logWeight({
+                date: getLocalDateString(),
+                weightKg: updatedCurrentWeightKg,
+              });
+            }
+          }}
           onClose={() => setShowGoalsModal(false)}
         />
       )}

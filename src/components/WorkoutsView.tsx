@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   CheckSquare,
   ChevronDown,
@@ -8,17 +8,14 @@ import {
   Play,
   Square,
   Trash2,
+  Video,
+  X,
 } from 'lucide-react';
-import { IMAGES, WEIGHT_LOSS_WORKOUT_PLANS, WORKOUT_ROUTINES } from '../data/seedData';
-import type {
-  DifficultyLevel,
-  EquipmentGroup,
-  FitnessState,
-  WorkoutCategory,
-  WorkoutRoutine,
-} from '../types/fitness';
+import { WEIGHT_LOSS_WORKOUT_PLANS, WORKOUT_ROUTINES } from '../data/seedData';
+import type { DifficultyLevel, FitnessState, WorkoutRoutine } from '../types/fitness';
 import { formatWeightNumber } from '../utils/fitnessMath';
-import { SafeImage } from './SafeImage';
+import { getExerciseVideo, getRoutineVideo } from '../utils/youtube';
+import { YouTubeEmbed } from './YouTubeEmbed';
 
 interface WorkoutsViewProps {
   state: FitnessState;
@@ -28,32 +25,14 @@ interface WorkoutsViewProps {
   onDeleteCompletedWorkout: (id: string) => void;
 }
 
-type CategoryFilter = 'all' | WorkoutCategory;
+type SectionTab = 'workouts' | 'warmups' | 'plan';
 type LevelFilter = 'all' | DifficultyLevel;
-type EquipmentFilter = 'all' | EquipmentGroup;
 
-const CATEGORY_TABS: { key: CategoryFilter; label: string }[] = [
-  { key: 'all', label: 'All Routines' },
-  { key: 'warmup', label: 'Gym Warmups' },
-  { key: 'strength', label: 'Strength & Complex' },
-  { key: 'hiit', label: 'Gym HIIT' },
-  { key: 'core', label: 'Push-Pull & Core' },
-  { key: 'cardio', label: 'Cardio Machines' },
-];
-
-const LEVEL_TABS: { key: LevelFilter; label: string }[] = [
-  { key: 'all', label: 'All Levels' },
+const LEVEL_OPTIONS: { key: LevelFilter; label: string }[] = [
+  { key: 'all', label: 'All' },
   { key: 'beginner', label: 'Beginner' },
   { key: 'intermediate', label: 'Intermediate' },
   { key: 'advanced', label: 'Advanced' },
-];
-
-const EQUIPMENT_TABS: { key: EquipmentFilter; label: string }[] = [
-  { key: 'all', label: 'All Equipment' },
-  { key: 'barbell', label: 'Barbell & Rack' },
-  { key: 'dumbbells', label: 'Dumbbells & Bench' },
-  { key: 'machines_cables', label: 'Cables & Machines' },
-  { key: 'cardio_conditioning', label: 'Rower, Sled & Cardio' },
 ];
 
 export const WorkoutsView: React.FC<WorkoutsViewProps> = ({
@@ -63,20 +42,30 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({
   onTogglePlanDay,
   onDeleteCompletedWorkout,
 }) => {
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
+  const [section, setSection] = useState<SectionTab>('workouts');
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('all');
-  const [equipmentFilter, setEquipmentFilter] = useState<EquipmentFilter>('all');
+  const [videoRoutineId, setVideoRoutineId] = useState<string | null>(null);
   const [expandedRoutineId, setExpandedRoutineId] = useState<string | null>(null);
-  const libraryRef = useRef<HTMLElement | null>(null);
+  const [activeExerciseVideo, setActiveExerciseVideo] = useState<{
+    exerciseName: string;
+    routineId: string;
+  } | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
 
   const unit = state.profile.unit;
 
-  const jumpToLibrary = (category: CategoryFilter, level: LevelFilter) => {
-    setCategoryFilter(category);
-    setLevelFilter(level);
-    setEquipmentFilter('all');
-    libraryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const mainRoutines = useMemo(() => {
+    return WORKOUT_ROUTINES.filter((r) => {
+      if (r.category === 'warmup') return false;
+      if (levelFilter !== 'all' && r.difficulty !== levelFilter) return false;
+      return true;
+    });
+  }, [levelFilter]);
+
+  const warmupRoutines = useMemo(
+    () => WORKOUT_ROUTINES.filter((r) => r.category === 'warmup'),
+    []
+  );
 
   const activePlan =
     WEIGHT_LOSS_WORKOUT_PLANS.find((p) => p.id === state.activeWorkoutPlanId) ??
@@ -86,495 +75,440 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({
     (d) => state.completedPlanDays[`${activePlan.id}-d${d.dayNumber}`]
   ).length;
 
-  const filteredRoutines = useMemo(() => {
-    return WORKOUT_ROUTINES.filter((r) => {
-      if (categoryFilter !== 'all' && r.category !== categoryFilter) return false;
-      if (levelFilter !== 'all' && r.difficulty !== levelFilter) return false;
-      if (equipmentFilter !== 'all' && !r.equipmentGroups.includes(equipmentFilter)) return false;
-      return true;
-    });
-  }, [categoryFilter, levelFilter, equipmentFilter]);
+  const renderRoutineCard = (routine: WorkoutRoutine, isWarmup: boolean) => {
+    const isVideoOpen = videoRoutineId === routine.id;
+    const isExpanded = expandedRoutineId === routine.id;
+    const routineVideo = getRoutineVideo(routine.id);
 
-  const warmupRoutines = useMemo(
-    () => WORKOUT_ROUTINES.filter((r) => r.category === 'warmup'),
-    []
-  );
+    return (
+      <article
+        key={routine.id}
+        className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-5 sm:p-6 flex flex-col justify-between gap-4"
+      >
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span
+              className={`font-medium capitalize ${
+                routine.difficulty === 'advanced'
+                  ? 'text-volt-800 dark:text-volt-400'
+                  : 'text-slate-500 dark:text-[#9BA1A6]'
+              }`}
+            >
+              {isWarmup ? 'Gym Warmup' : routine.difficulty}
+            </span>
+            <span className="font-mono text-slate-500 dark:text-[#9BA1A6] tabular-nums">
+              {routine.durationMin} min · {routine.caloriesBurned} kcal
+            </span>
+          </div>
+
+          <div>
+            <h2 className="text-lg font-semibold text-[#12151A] dark:text-[#F3F5F7]">
+              {routine.title}
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+              {routine.description}
+            </p>
+          </div>
+
+          <p className="flex items-start gap-1.5 text-xs text-slate-500 dark:text-[#9BA1A6]">
+            <Dumbbell className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{routine.equipment}</span>
+          </p>
+
+          {/* Inline YouTube Workout Video */}
+          {isVideoOpen && (
+            <div className="pt-1">
+              <YouTubeEmbed video={routineVideo} autoLoad />
+            </div>
+          )}
+
+          {/* Expandable Exercise List with 1-tap Form Video */}
+          {isExpanded && (
+            <div className="pt-3 border-t border-slate-100 dark:border-carbon-700 space-y-2">
+              <p className="text-xs font-semibold text-[#12151A] dark:text-[#F3F5F7]">
+                Exercises ({routine.exercises.length})
+              </p>
+              <ol className="divide-y divide-slate-100 dark:divide-carbon-700 text-xs">
+                {routine.exercises.map((ex, idx) => (
+                  <li key={ex.id} className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                    <div className="min-w-0">
+                      <p className="font-medium text-slate-800 dark:text-zinc-200 truncate">
+                        {idx + 1}. {ex.name}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-[#9BA1A6] font-mono tabular-nums">
+                        {ex.sets} × {ex.repsOrDuration}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveExerciseVideo({
+                          exerciseName: ex.name,
+                          routineId: routine.id,
+                        })
+                      }
+                      aria-label={`Watch form video for ${ex.name}`}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-carbon-700 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 dark:text-zinc-200 hover:border-volt-700 dark:hover:border-volt-400 hover:text-volt-800 dark:hover:text-volt-400 shrink-0 min-h-[34px]"
+                    >
+                      <Video className="h-3 w-3" aria-hidden="true" />
+                      Form
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </div>
+
+        {/* Clean Action Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-carbon-700">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setVideoRoutineId(isVideoOpen ? null : routine.id)}
+              aria-expanded={isVideoOpen}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap min-h-[40px] ${
+                isVideoOpen
+                  ? 'border-volt-700 dark:border-volt-400 bg-volt-50 dark:bg-volt-400/12 text-volt-800 dark:text-volt-400'
+                  : 'border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 text-[#12151A] dark:text-[#F3F5F7] hover:border-slate-300 dark:hover:border-carbon-600'
+              }`}
+            >
+              <Video className="h-3.5 w-3.5" aria-hidden="true" />
+              {isVideoOpen ? 'Hide Video' : 'Watch Video'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setExpandedRoutineId(isExpanded ? null : routine.id)}
+              aria-expanded={isExpanded}
+              className="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white whitespace-nowrap min-h-[40px]"
+            >
+              Exercises ({routine.exercises.length})
+              {isExpanded ? (
+                <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onStartWorkout(routine, !isWarmup)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-volt-800 hover:bg-volt-700 dark:bg-volt-400 dark:hover:bg-volt-300 px-4 py-2 text-xs font-semibold text-white dark:text-carbon-950 transition-colors whitespace-nowrap min-h-[40px]"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+            {isWarmup ? 'Start Warmup' : 'Start'}
+          </button>
+        </div>
+      </article>
+    );
+  };
 
   return (
-    <div className="space-y-10">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6">
+      {/* Clean Header + 3-Tab Mode Switch */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm text-slate-500 dark:text-[#9BA1A6]">
-            Gym Equipment Training · Barbell, Cables, Machines &amp; Conditioning
-          </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#12151A] dark:text-[#F3F5F7]">
-            Gym Workouts &amp; Plans
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#12151A] dark:text-[#F3F5F7]">
+            Gym Workouts
           </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-[#9BA1A6] mt-0.5">
+            Watch real YouTube workout guides or start a timed gym session
+          </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => jumpToLibrary('warmup', 'all')}
-            className="rounded-xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 px-4 py-2 text-xs font-medium text-[#12151A] dark:text-[#F3F5F7] hover:bg-slate-50 dark:hover:bg-carbon-800 transition-colors whitespace-nowrap min-h-[40px]"
-          >
-            Jump to Warmups
-          </button>
-          <button
-            type="button"
-            onClick={() => jumpToLibrary('all', 'advanced')}
-            className="rounded-xl bg-slate-900 dark:bg-volt-400 px-4 py-2 text-xs font-semibold text-white dark:text-carbon-950 hover:bg-slate-800 dark:hover:bg-volt-300 transition-colors whitespace-nowrap min-h-[40px]"
-          >
-            Advanced Gym Workouts
-          </button>
+
+        <div
+          role="group"
+          aria-label="Workout section"
+          className="flex items-center gap-1 rounded-xl bg-slate-200/70 dark:bg-carbon-850 border border-transparent dark:border-carbon-700 p-1 self-start sm:self-auto"
+        >
+          {(
+            [
+              { id: 'workouts', label: 'Workouts' },
+              { id: 'warmups', label: 'Warmups' },
+              { id: 'plan', label: 'Weekly Plan' },
+            ] as { id: SectionTab; label: string }[]
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSection(tab.id)}
+              aria-pressed={section === tab.id}
+              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[38px] ${
+                section === tab.id
+                  ? 'bg-slate-900 text-white dark:bg-volt-400 dark:text-carbon-950'
+                  : 'text-slate-600 dark:text-[#9BA1A6] hover:text-slate-900 dark:hover:text-[#F3F5F7]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Section 1: Multi-Week Gym Weight-Loss Workout Plans */}
-      <section aria-label="Structured gym weight-loss workout plans" className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-6 sm:p-7 space-y-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between border-b border-slate-100 dark:border-carbon-700 pb-5">
-          <div>
-            <h2 className="text-xl font-semibold text-[#12151A] dark:text-[#F3F5F7]">Gym Weight-Loss Plans</h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-zinc-300 max-w-2xl">{activePlan.summary}</p>
-            <p className="mt-2 font-mono text-xs text-slate-500 dark:text-[#9BA1A6] tabular-nums">
-              {activePlan.weeks} weeks · {activePlan.daysPerWeek} gym days/wk · ~{activePlan.estimatedWeeklyBurn.toLocaleString()} kcal/wk · {completedDaysCount}/7 days checked
-            </p>
-          </div>
-
+      {/* Tab 1: Workouts */}
+      {section === 'workouts' && (
+        <div className="space-y-5">
           <div
             role="group"
-            aria-label="Select weight-loss workout plan"
-            className="flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-carbon-900 p-1 shrink-0"
+            aria-label="Filter workouts by difficulty"
+            className="flex flex-wrap items-center gap-1.5"
           >
-            {WEIGHT_LOSS_WORKOUT_PLANS.map((plan) => (
+            {LEVEL_OPTIONS.map((lvl) => (
               <button
-                key={plan.id}
+                key={lvl.key}
                 type="button"
-                onClick={() => onSelectPlan(plan.id)}
-                aria-pressed={activePlan.id === plan.id}
-                className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap min-h-[38px] ${
-                  activePlan.id === plan.id
-                    ? 'bg-white dark:bg-carbon-800 text-[#12151A] dark:text-[#F3F5F7] shadow-xs'
-                    : 'text-slate-600 dark:text-[#9BA1A6] hover:text-slate-900 dark:hover:text-[#F3F5F7]'
+                onClick={() => setLevelFilter(lvl.key)}
+                aria-pressed={levelFilter === lvl.key}
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap min-h-[36px] ${
+                  levelFilter === lvl.key
+                    ? 'bg-slate-900 text-white dark:bg-volt-400 dark:text-carbon-950 font-semibold'
+                    : 'border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 text-slate-600 dark:text-[#9BA1A6] hover:text-slate-900 dark:hover:text-[#F3F5F7]'
                 }`}
               >
-                {plan.level === 'advanced' ? 'Advanced Gym Shred' : 'Machines & Dumbbells'}
+                {lvl.label}
               </button>
             ))}
           </div>
-        </div>
 
-        {/* 7-Day Weekly Schedule */}
-        <div className="divide-y divide-slate-100 dark:divide-carbon-700">
-          {activePlan.schedule.map((day) => {
-            const key = `${activePlan.id}-d${day.dayNumber}`;
-            const done = !!state.completedPlanDays[key];
-            const mainRoutine = day.workoutId
-              ? WORKOUT_ROUTINES.find((r) => r.id === day.workoutId) ?? null
-              : null;
-            const warmupRoutine = day.warmupId
-              ? WORKOUT_ROUTINES.find((r) => r.id === day.warmupId) ?? null
-              : null;
-
-            return (
-              <div
-                key={day.dayNumber}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 first:pt-0 last:pb-0"
-              >
-                <div className="flex items-start gap-3 min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => onTogglePlanDay(activePlan.id, day.dayNumber)}
-                    aria-label={`Mark ${day.label} as ${done ? 'incomplete' : 'complete'}`}
-                    aria-pressed={done}
-                    className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-carbon-800 transition-colors"
-                  >
-                    {done ? (
-                      <CheckSquare className="h-5 w-5 text-volt-700 dark:text-volt-400" aria-hidden="true" />
-                    ) : (
-                      <Square className="h-5 w-5 text-slate-400 dark:text-zinc-500" aria-hidden="true" />
-                    )}
-                  </button>
-                  <div className="min-w-0">
-                    <p
-                      className={`text-sm font-semibold ${
-                        done
-                          ? 'line-through text-slate-400 dark:text-zinc-500'
-                          : 'text-[#12151A] dark:text-[#F3F5F7]'
-                      }`}
-                    >
-                      {day.label}
-                    </p>
-                    {mainRoutine ? (
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-[#9BA1A6]">
-                        <span>{mainRoutine.equipment}</span>
-                        <span className="mx-1.5" aria-hidden="true">·</span>
-                        <span className="capitalize">{mainRoutine.difficulty}</span>
-                        <span className="mx-1.5" aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums">
-                          {mainRoutine.durationMin + (warmupRoutine?.durationMin ?? 0)} min total
-                        </span>
-                      </p>
-                    ) : (
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-[#9BA1A6]">{day.recoveryNote}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 pl-12 sm:pl-0 shrink-0">
-                  {mainRoutine ? (
-                    <button
-                      type="button"
-                      onClick={() => onStartWorkout(mainRoutine, true)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-zinc-100 px-3.5 py-2 text-xs font-medium text-white dark:text-carbon-950 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap min-h-[40px]"
-                    >
-                      <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                      Start Day {day.dayNumber}
-                    </button>
-                  ) : warmupRoutine ? (
-                    <button
-                      type="button"
-                      onClick={() => onStartWorkout(warmupRoutine, false)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-3.5 py-2 text-xs font-medium text-[#12151A] dark:text-[#F3F5F7] hover:bg-slate-50 dark:hover:bg-carbon-800 transition-colors whitespace-nowrap min-h-[40px]"
-                    >
-                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                      Run Warmup
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Section 2: Dedicated Gym Equipment Warmups Feature Strip */}
-      <section aria-label="Gym warmup routines" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-5 relative overflow-hidden rounded-2xl border border-slate-200 dark:border-carbon-700 bg-carbon-900 min-h-[240px] flex flex-col justify-end">
-          <SafeImage
-            src={IMAGES.workoutWarmupMobility}
-            alt="Gym floor dynamic warmup and mobility preparation"
-            fallbackLabel="Gym Warmups"
-            fallbackType="workout"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-[#0D0F12]/94 via-[#111317]/60 to-[#111317]/20"
-            aria-hidden="true"
-          />
-          <div className="relative z-10 p-6 text-white">
-            <p className="text-xs font-medium text-zinc-200">Pre-Lift Gym Protocol · 6–8 min</p>
-            <h2 className="mt-1 text-2xl font-semibold text-white">
-              Gym Warmups &amp; Mobility Prep
-            </h2>
-            <p className="mt-1.5 text-sm text-zinc-200 leading-relaxed">
-              Use the rower, incline treadmill, cable pulley, and empty barbell to activate joints before loading heavy plates.
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {mainRoutines.map((routine) => renderRoutineCard(routine, false))}
           </div>
         </div>
+      )}
 
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-6 divide-y divide-slate-100 dark:divide-carbon-700 flex flex-col justify-between">
-          {warmupRoutines.map((w) => (
-            <div
-              key={w.id}
-              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 first:pt-0 last:pb-0"
-            >
-              <div>
-                <p className="text-xs text-slate-500 dark:text-[#9BA1A6]">
-                  <span>{w.focus}</span>
-                  <span className="mx-1.5" aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums">{w.durationMin} min</span>
-                  <span className="mx-1.5" aria-hidden="true">·</span>
-                  <span>{w.exercises.length} drills</span>
-                </p>
-                <h3 className="mt-0.5 text-base font-semibold text-[#12151A] dark:text-[#F3F5F7]">{w.title}</h3>
-                <p className="mt-0.5 text-xs text-slate-600 dark:text-[#9BA1A6]">
-                  Equipment: <span className="font-medium text-slate-800 dark:text-zinc-200">{w.equipment}</span>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onStartWorkout(w, false)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-900 px-4 py-2 text-xs font-medium text-[#12151A] dark:text-[#F3F5F7] hover:border-volt-700 dark:hover:border-volt-400 hover:text-volt-800 dark:hover:text-volt-400 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
-              >
-                <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                Start Warmup
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Section 3: Full Filterable Gym Workout Library */}
-      <section ref={libraryRef} aria-label="Gym workout library" className="space-y-5 scroll-mt-20">
+      {/* Tab 2: Warmups */}
+      {section === 'warmups' && (
         <div className="space-y-4">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <p className="text-sm text-slate-600 dark:text-zinc-300">
+            Spend 6–8 minutes activating joints and muscles before lifting weights.
+          </p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {warmupRoutines.map((warmup) => renderRoutineCard(warmup, true))}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 3: Weekly Plan */}
+      {section === 'plan' && (
+        <section
+          aria-label="Weekly gym schedule"
+          className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-5 sm:p-6 space-y-5"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-carbon-700 pb-4">
             <div>
-              <h2 className="text-xl font-semibold text-[#12151A] dark:text-[#F3F5F7]">Gym Workout Library</h2>
-              <p className="text-sm text-slate-500 dark:text-[#9BA1A6] mt-0.5">
-                Showing {filteredRoutines.length} of {WORKOUT_ROUTINES.length} equipment-based sessions
+              <h2 className="text-lg font-semibold text-[#12151A] dark:text-[#F3F5F7]">
+                {activePlan.name}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-[#9BA1A6] mt-0.5 font-mono tabular-nums">
+                {activePlan.daysPerWeek} gym days/wk · ~{activePlan.estimatedWeeklyBurn.toLocaleString()} kcal/wk · {completedDaysCount}/7 done
               </p>
             </div>
 
-            {/* Difficulty Level Filter */}
             <div
               role="group"
-              aria-label="Filter workouts by difficulty level"
-              className="flex items-center gap-1 rounded-xl bg-slate-200/70 dark:bg-carbon-850 border border-transparent dark:border-carbon-700 p-1 self-start lg:self-auto"
+              aria-label="Select workout plan"
+              className="flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-carbon-900 p-1 self-start sm:self-auto"
             >
-              {LEVEL_TABS.map((lvl) => (
+              {WEIGHT_LOSS_WORKOUT_PLANS.map((plan) => (
                 <button
-                  key={lvl.key}
+                  key={plan.id}
                   type="button"
-                  onClick={() => setLevelFilter(lvl.key)}
-                  aria-pressed={levelFilter === lvl.key}
+                  onClick={() => onSelectPlan(plan.id)}
+                  aria-pressed={activePlan.id === plan.id}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap min-h-[36px] ${
-                    levelFilter === lvl.key
-                      ? 'bg-slate-900 text-white dark:bg-volt-400 dark:text-carbon-950 font-semibold'
-                      : 'text-slate-600 dark:text-[#9BA1A6] hover:text-slate-900 dark:hover:text-[#F3F5F7]'
-                  }`}
-                >
-                  {lvl.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Category + Equipment Filters */}
-          <div className="flex flex-col gap-2.5 items-start">
-            <div
-              role="group"
-              aria-label="Filter workouts by type"
-              className="flex items-center gap-1 overflow-x-auto max-w-full rounded-xl bg-slate-200/70 dark:bg-carbon-850 border border-transparent dark:border-carbon-700 p-1"
-            >
-              {CATEGORY_TABS.map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setCategoryFilter(tab.key)}
-                  aria-pressed={categoryFilter === tab.key}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 min-h-[36px] ${
-                    categoryFilter === tab.key
+                    activePlan.id === plan.id
                       ? 'bg-white dark:bg-carbon-800 text-[#12151A] dark:text-[#F3F5F7] shadow-xs'
-                      : 'text-slate-600 dark:text-[#9BA1A6] hover:text-slate-900 dark:hover:text-[#F3F5F7]'
+                      : 'text-slate-600 dark:text-[#9BA1A6]'
                   }`}
                 >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <div
-              role="group"
-              aria-label="Filter workouts by gym equipment"
-              className="flex items-center gap-1 overflow-x-auto max-w-full rounded-xl bg-slate-200/70 dark:bg-carbon-850 border border-transparent dark:border-carbon-700 p-1"
-            >
-              {EQUIPMENT_TABS.map((eq) => (
-                <button
-                  key={eq.key}
-                  type="button"
-                  onClick={() => setEquipmentFilter(eq.key)}
-                  aria-pressed={equipmentFilter === eq.key}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 min-h-[36px] ${
-                    equipmentFilter === eq.key
-                      ? 'bg-white dark:bg-carbon-800 text-volt-800 dark:text-volt-400 shadow-xs'
-                      : 'text-slate-600 dark:text-[#9BA1A6] hover:text-slate-900 dark:hover:text-[#F3F5F7]'
-                  }`}
-                >
-                  {eq.label}
+                  {plan.level === 'advanced' ? 'Advanced Shred' : 'Machines & Dumbbells'}
                 </button>
               ))}
             </div>
           </div>
-        </div>
 
-        {filteredRoutines.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-10 text-center">
-            <p className="text-sm font-medium text-slate-800 dark:text-zinc-200">
-              No gym workouts match that combination of type, level, and equipment.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setCategoryFilter('all');
-                setLevelFilter('all');
-                setEquipmentFilter('all');
-              }}
-              className="mt-3 rounded-xl bg-slate-900 dark:bg-zinc-100 px-4 py-2 text-xs font-medium text-white dark:text-carbon-950 hover:bg-slate-800 dark:hover:bg-white"
-            >
-              Reset Filters
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredRoutines.map((routine) => {
-              const isExpanded = expandedRoutineId === routine.id;
-              const isAdvanced = routine.difficulty === 'advanced';
+          <div className="divide-y divide-slate-100 dark:divide-carbon-700">
+            {activePlan.schedule.map((day) => {
+              const key = `${activePlan.id}-d${day.dayNumber}`;
+              const done = !!state.completedPlanDays[key];
+              const mainRoutine = day.workoutId
+                ? WORKOUT_ROUTINES.find((r) => r.id === day.workoutId) ?? null
+                : null;
+              const warmupRoutine = day.warmupId
+                ? WORKOUT_ROUTINES.find((r) => r.id === day.warmupId) ?? null
+                : null;
+
               return (
-                <article
-                  key={routine.id}
-                  className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-6 flex flex-col justify-between gap-5"
+                <div
+                  key={day.dayNumber}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
                 >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span
-                        className={`font-medium capitalize ${
-                          isAdvanced
-                            ? 'text-volt-800 dark:text-volt-400'
-                            : 'text-slate-500 dark:text-[#9BA1A6]'
-                        }`}
-                      >
-                        {routine.difficulty} · {routine.category === 'warmup' ? 'Gym Warmup' : routine.category.toUpperCase()}
-                      </span>
-                      <span className="font-mono text-slate-500 dark:text-[#9BA1A6] tabular-nums">
-                        {routine.durationMin} min · {routine.caloriesBurned} kcal
-                      </span>
-                    </div>
-
-                    <h3 className="text-lg font-semibold text-[#12151A] dark:text-[#F3F5F7]">{routine.title}</h3>
-                    <p className="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">{routine.description}</p>
-
-                    <p className="flex items-start gap-1.5 text-xs text-slate-600 dark:text-[#9BA1A6] pt-1">
-                      <Dumbbell className="h-3.5 w-3.5 text-slate-400 dark:text-[#9BA1A6] shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>
-                        <span className="font-medium text-slate-800 dark:text-zinc-200">Equipment: </span>
-                        {routine.equipment}
-                      </span>
-                    </p>
-
-                    {isExpanded && (
-                      <div className="pt-3 border-t border-slate-100 dark:border-carbon-700 space-y-2.5">
-                        <p className="text-xs font-semibold text-[#12151A] dark:text-[#F3F5F7]">
-                          Gym Movements ({routine.exercises.length})
-                        </p>
-                        <ol className="space-y-2 text-xs text-slate-600 dark:text-zinc-300">
-                          {routine.exercises.map((ex, idx) => (
-                            <li key={ex.id} className="flex items-start justify-between gap-2">
-                              <div className="min-w-0">
-                                <p className="font-medium text-slate-800 dark:text-zinc-200 truncate">
-                                  {idx + 1}. {ex.name}
-                                </p>
-                                <p className="text-[11px] text-slate-500 dark:text-[#9BA1A6] truncate">{ex.equipment}</p>
-                              </div>
-                              <span className="font-mono text-slate-500 dark:text-[#9BA1A6] tabular-nums shrink-0">
-                                {ex.sets}× {ex.repsOrDuration}
-                              </span>
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-carbon-700">
+                  <div className="flex items-start gap-3 min-w-0">
                     <button
                       type="button"
-                      onClick={() => setExpandedRoutineId(isExpanded ? null : routine.id)}
-                      aria-expanded={isExpanded}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white min-h-[40px]"
+                      onClick={() => onTogglePlanDay(activePlan.id, day.dayNumber)}
+                      aria-label={`Mark ${day.label} as ${done ? 'incomplete' : 'complete'}`}
+                      aria-pressed={done}
+                      className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-carbon-800"
                     >
-                      {isExpanded ? (
-                        <>
-                          Hide Movements
-                          <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                        </>
+                      {done ? (
+                        <CheckSquare className="h-5 w-5 text-volt-700 dark:text-volt-400" aria-hidden="true" />
                       ) : (
-                        <>
-                          Preview ({routine.exercises.length})
-                          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                        </>
+                        <Square className="h-5 w-5 text-slate-400 dark:text-zinc-500" aria-hidden="true" />
                       )}
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onStartWorkout(routine, routine.category !== 'warmup')}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] ${
-                        isAdvanced
-                          ? 'bg-volt-800 hover:bg-volt-700 text-white dark:bg-volt-400 dark:hover:bg-volt-300 dark:text-carbon-950'
-                          : 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-carbon-950'
-                      }`}
-                    >
-                      <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                      Start Session
-                    </button>
+                    <div className="min-w-0">
+                      <p
+                        className={`text-sm font-semibold ${
+                          done
+                            ? 'line-through text-slate-400 dark:text-zinc-500'
+                            : 'text-[#12151A] dark:text-[#F3F5F7]'
+                        }`}
+                      >
+                        {day.label}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-[#9BA1A6] mt-0.5">
+                        {mainRoutine
+                          ? `${mainRoutine.durationMin} min · ${mainRoutine.equipment}`
+                          : day.recoveryNote}
+                      </p>
+                    </div>
                   </div>
-                </article>
+
+                  <div className="flex items-center gap-2 pl-12 sm:pl-0 shrink-0">
+                    {mainRoutine ? (
+                      <button
+                        type="button"
+                        onClick={() => onStartWorkout(mainRoutine, true)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-zinc-100 px-3.5 py-2 text-xs font-medium text-white dark:text-carbon-950 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap min-h-[40px]"
+                      >
+                        <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                        Start Day {day.dayNumber}
+                      </button>
+                    ) : warmupRoutine ? (
+                      <button
+                        type="button"
+                        onClick={() => onStartWorkout(warmupRoutine, false)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-carbon-700 px-3.5 py-2 text-xs font-medium text-[#12151A] dark:text-[#F3F5F7] hover:bg-slate-50 dark:hover:bg-carbon-800 whitespace-nowrap min-h-[40px]"
+                      >
+                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                        Warmup
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
               );
             })}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
-      {/* Section 4: Completed Gym Sessions History */}
+      {/* Quiet Collapsible Completed Sessions Log */}
       <section
         aria-label="Completed workout history"
-        className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 p-6"
+        className="rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 px-5 sm:px-6 py-4"
       >
-        <div className="flex items-baseline justify-between border-b border-slate-100 dark:border-carbon-700 pb-4">
-          <div>
-            <h2 className="text-base font-semibold text-[#12151A] dark:text-[#F3F5F7]">Completed Gym Sessions</h2>
-            <p className="text-xs text-slate-500 dark:text-[#9BA1A6] mt-0.5">
-              Calories burned and lifted volume sync automatically to your daily log
-            </p>
-          </div>
-          <span className="font-mono text-xs text-slate-500 dark:text-[#9BA1A6] tabular-nums">
-            {state.completedWorkouts.length} logged
+        <button
+          type="button"
+          onClick={() => setShowHistory((v) => !v)}
+          aria-expanded={showHistory}
+          className="flex w-full items-center justify-between gap-3 text-left min-h-[36px]"
+        >
+          <span className="text-sm font-semibold text-[#12151A] dark:text-[#F3F5F7]">
+            Completed Sessions ({state.completedWorkouts.length})
           </span>
-        </div>
+          {showHistory ? (
+            <ChevronUp className="h-4 w-4 text-slate-500" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-slate-500" aria-hidden="true" />
+          )}
+        </button>
 
-        {state.completedWorkouts.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-500 dark:text-[#9BA1A6]">
-            Complete a guided gym session to log calories burned and total volume lifted.
-          </p>
-        ) : (
-          <ul className="divide-y divide-slate-100 dark:divide-carbon-700">
-            {state.completedWorkouts.map((cw) => (
-              <li key={cw.id} className="flex items-center justify-between gap-4 py-3.5">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-[#12151A] dark:text-[#F3F5F7] truncate">{cw.title}</p>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-[#9BA1A6]">
-                    <span className="font-mono tabular-nums">{cw.date}</span>
-                    <span className="mx-1.5" aria-hidden="true">·</span>
-                    <span className="capitalize">{cw.difficulty}</span>
-                    <span className="mx-1.5" aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums">{cw.durationMin} min</span>
-                    {cw.totalVolumeKg && cw.totalVolumeKg > 0 ? (
-                      <>
-                        <span className="mx-1.5" aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums text-slate-700 dark:text-zinc-300">
-                          {Math.round(formatWeightNumber(cw.totalVolumeKg, unit)).toLocaleString()} {unit} volume
-                        </span>
-                      </>
-                    ) : null}
-                    {cw.includedWarmup && (
-                      <>
-                        <span className="mx-1.5" aria-hidden="true">·</span>
-                        <span>Warmup included</span>
-                      </>
-                    )}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="inline-flex items-center gap-1 font-mono text-sm font-semibold text-volt-800 dark:text-volt-400 tabular-nums">
-                    <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                    {cw.caloriesBurned} kcal
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteCompletedWorkout(cw.id)}
-                    aria-label={`Delete completed session '${cw.title}'`}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 dark:text-zinc-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
+        {showHistory && (
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-carbon-700">
+            {state.completedWorkouts.length === 0 ? (
+              <p className="py-4 text-center text-sm text-slate-500 dark:text-[#9BA1A6]">
+                Completed gym sessions will appear here automatically.
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-100 dark:divide-carbon-700">
+                {state.completedWorkouts.map((cw) => (
+                  <li key={cw.id} className="flex items-center justify-between gap-3 py-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-[#12151A] dark:text-[#F3F5F7] truncate">
+                        {cw.title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-[#9BA1A6] font-mono tabular-nums">
+                        {cw.date} · {cw.durationMin} min
+                        {cw.totalVolumeKg && cw.totalVolumeKg > 0
+                          ? ` · ${Math.round(formatWeightNumber(cw.totalVolumeKg, unit)).toLocaleString()} ${unit} lifted`
+                          : ''}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-volt-800 dark:text-volt-400 tabular-nums">
+                        <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                        {cw.caloriesBurned} kcal
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteCompletedWorkout(cw.id)}
+                        aria-label={`Delete completed session '${cw.title}'`}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 dark:text-zinc-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-600 dark:hover:text-rose-400"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
       </section>
+
+      {/* Exercise Form Video Modal */}
+      {activeExerciseVideo && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="exercise-video-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4"
+        >
+          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 overflow-hidden shadow-2xl">
+            <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-slate-100 dark:border-carbon-700">
+              <div className="min-w-0">
+                <h3
+                  id="exercise-video-title"
+                  className="text-base font-semibold text-[#12151A] dark:text-[#F3F5F7] truncate"
+                >
+                  {activeExerciseVideo.exerciseName}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-[#9BA1A6]">YouTube Form Guide</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveExerciseVideo(null)}
+                aria-label="Close form video"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 dark:text-[#9BA1A6] hover:bg-slate-100 dark:hover:bg-carbon-800"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="p-4">
+              <YouTubeEmbed
+                video={getExerciseVideo(
+                  activeExerciseVideo.exerciseName,
+                  activeExerciseVideo.routineId
+                )}
+                autoLoad
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

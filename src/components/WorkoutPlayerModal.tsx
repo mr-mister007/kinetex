@@ -8,6 +8,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Video,
   X,
 } from 'lucide-react';
 import { WORKOUT_ROUTINES } from '../data/seedData';
@@ -18,6 +19,8 @@ import {
   lbsToKg,
   type LoggedSetEntry,
 } from '../utils/fitnessMath';
+import { getExerciseVideo } from '../utils/youtube';
+import { YouTubeEmbed } from './YouTubeEmbed';
 
 interface WorkoutPlayerModalProps {
   routine: WorkoutRoutine;
@@ -57,6 +60,7 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
   const [setLogs, setSetLogs] = useState<Record<string, LoggedSetEntry>>({});
   const [timerMode, setTimerMode] = useState<'work' | 'rest'>('work');
   const [isRunning, setIsRunning] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
 
   const steps: SessionStep[] = useMemo(() => {
     const list: SessionStep[] = [];
@@ -100,6 +104,10 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
   const [secondsLeft, setSecondsLeft] = useState<number>(
     currentStep?.exercise.durationSec ?? 40
   );
+
+  useEffect(() => {
+    setShowVideo(false);
+  }, [safeStepIdx]);
 
   useEffect(() => {
     if (!currentStep) return;
@@ -310,6 +318,31 @@ export const WorkoutPlayerModal: React.FC<WorkoutPlayerModalProps> = ({
               <span className="font-medium text-[#12151A] dark:text-[#F3F5F7]">Coaching cue: </span>
               {currentStep.exercise.cue}
             </p>
+
+            {/* Exercise Form Video Toggle */}
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => setShowVideo((v) => !v)}
+                aria-expanded={showVideo}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors min-h-[40px] ${
+                  showVideo
+                    ? 'border-volt-700 dark:border-volt-400 bg-volt-50 dark:bg-volt-400/12 text-volt-800 dark:text-volt-400'
+                    : 'border-slate-200 dark:border-carbon-700 bg-white dark:bg-carbon-850 text-[#12151A] dark:text-[#F3F5F7] hover:border-slate-300 dark:hover:border-carbon-600'
+                }`}
+              >
+                <Video className="h-3.5 w-3.5" aria-hidden="true" />
+                {showVideo ? 'Hide Video' : 'Watch Form Video'}
+              </button>
+
+              {showVideo && (
+                <YouTubeEmbed
+                  video={getExerciseVideo(currentStep.exercise.name, routine.id)}
+                  autoLoad
+                  compact
+                />
+              )}
+            </div>
 
             {/* Interval / Rest Timer */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-200/80 dark:border-carbon-700 pt-4">
